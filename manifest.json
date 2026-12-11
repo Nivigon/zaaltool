@@ -1,6 +1,6 @@
 {
- "name": "Zaaltool AMHC",
- "short_name": "Zaaltool",
+ "name": "AMHC Zaal IQ",
+ "short_name": "Zaal IQ",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

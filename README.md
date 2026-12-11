@@ -1,6 +1,6 @@
-# Zaaltool
+# AMHC Zaal IQ
 
-Zaalhockey tactiekbord van AMHC Apeldoorn.
+Zaalhockey tactiekbord en kennisbank van AMHC Apeldoorn, voor coaches en spelers.
 
 Open de tool: https://nivigon.github.io/zaaltool/
 
