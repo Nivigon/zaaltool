@@ -587,6 +587,10 @@
   .qwrong{list-style:none;padding:0;margin:0;text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
   .qwrong li{background:#fff4f4;border:1px solid #f4c7c7;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
   .qwrong b{color:#1d6b34}
+  .qwrong small{color:#4a5560;font-size:13px;line-height:1.4}
+  .qright{background:#fff;border:2px solid #2e9e57;border-radius:10px;padding:8px 10px;color:#1d2a24}
+  .qright b{color:#1d6b34;font-size:17px}
+  .qexp{font-size:15px;line-height:1.45}
   .qbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.qbtns button{padding:12px 18px;font-size:16px}
   #quizAll{position:fixed;inset:0;z-index:420;background:#eef2f6;overflow:auto;padding:14px}
   .qawrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
@@ -2402,8 +2406,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.59';
+const APP_VERSION='2026-12-11.60';
 const CHANGELOG=[
+  {v:'2026-12-11.60',d:'11 dec',t:'Quiz: bij een fout antwoord staat het goede antwoord dikgedrukt in een eigen vak, met de uitleg eronder'},
   {v:'2026-12-11.59',d:'11 dec',t:'Strafcorner aanvallend: rood 4 weggehaald, nu 4 rode spelers'},
   {v:'2026-12-11.58',d:'11 dec',t:'Quiz: duidelijk dat je elke ronde 10 willekeurige vragen krijgt, dus vaker spelen loont'},
   {v:'2026-12-11.57',d:'11 dec',t:'Quiz: bij het antwoord op Wie is dit? verschijnt Nando met een mango'},
@@ -2707,19 +2712,30 @@ function quizShow(){
   const t0=Date.now();
   QZ.timer=setInterval(()=>{ const left=Math.max(0,QZ.secs-(Date.now()-t0)/1000); QZ.left=left; const bar=$('qbar'); if(bar){bar.style.width=(left/QZ.secs*100)+'%'; bar.classList.toggle('low',left<5);} const sec=$('qsec'); if(sec) sec.textContent=Math.ceil(left); if(left<=0){ clearInterval(QZ.timer); quizAnswer(false,null,null,true);} },100);
 }
+function quizRight(q){
+  let short=q.type==='mc'?[].concat(q.a).map(i=>q.opts[i]).join(' of '):String(q.ans||q.ok[0]).split(/[:.!]/)[0].trim();
+  let rest=q.ans||'';
+  if(rest.toLowerCase().startsWith(short.toLowerCase())) rest=rest.slice(short.length).replace(/^[\s:.,!]+/,'');
+  else if(q.type!=='mc') rest=rest.slice(short.length).replace(/^[\s:.,!]+/,'');
+  const base=short.split(' (')[0];
+  if(base!==short&&rest.toLowerCase().startsWith(base.toLowerCase())) rest=rest.slice(base.length).replace(/^[\s:.,!]+/,'');
+  if(rest.startsWith('(')&&rest.endsWith(')')){ short+=' '+rest; rest=''; }
+  if(rest) rest=rest.charAt(0).toUpperCase()+rest.slice(1);
+  return {short,rest};
+}
 function quizAnswer(good,btn,typed,timeout){
   if(QZ.locked) return; QZ.locked=true; clearInterval(QZ.timer);
   const q=QZ.list[QZ.i], ov=$('quiz');
   if(good) QZ.score++;
-  const right=q.ans||(q.type==='mc'?q.opts[q.a]:'');
-  QZ.res.push({q:q.q,good,right});
+  const {short,rest}=quizRight(q), right=short+(rest?'. '+rest:'');
+  QZ.res.push({q:q.q,good,right,short,rest});
   try{logQuiz(q.id+': '+q.q.slice(0,60),good);}catch(e){}
   if(q.type==='mc'){ ov.querySelectorAll('.qopt').forEach(b=>{ b.disabled=true; const oi=q.opts.indexOf(b.textContent); if(Array.isArray(q.a)?q.a.includes(oi):oi===q.a) b.classList.add('ok'); }); if(btn&&!good) btn.classList.add('bad'); }
   else { const i=ov.querySelector('#qin'); if(i) i.disabled=true; }
   const fb=$('qfb');
   fb.className='qfb '+(good?'good':'bad');
-  fb.innerHTML=`<div class="qverdict">${good?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> Goed!':timeout?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 3"/></svg> De tijd is op':'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M9 9l6 6M15 9l-6 6"/></svg> Helaas'}</div>${good&&!q.ans?'':'<div>'+(good?'':'Het juiste antwoord: ')+'<b></b></div>'}${q.ansImg&&IMGS[q.ansImg]?'<img class="qansimg" src="'+IMGS[q.ansImg]+'" alt="">':''}<button class="primary qnext">${QZ.i<QZ.list.length-1?'Volgende vraag <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'Bekijk je score'}</button>`;
-  const bb=fb.querySelector('b'); if(bb) bb.textContent=right;
+  fb.innerHTML=`<div class="qverdict">${good?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> Goed!':timeout?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 3"/></svg> De tijd is op':'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M9 9l6 6M15 9l-6 6"/></svg> Helaas'}</div>${good?'':'<div class="qright">Goed antwoord: <b></b></div>'}${rest?'<div class="qexp"></div>':''}${q.ansImg&&IMGS[q.ansImg]?'<img class="qansimg" src="'+IMGS[q.ansImg]+'" alt="">':''}<button class="primary qnext">${QZ.i<QZ.list.length-1?'Volgende vraag <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'Bekijk je score'}</button>`;
+  const bb=fb.querySelector('.qright b'); if(bb) bb.textContent=short; const ex=fb.querySelector('.qexp'); if(ex) ex.textContent=rest;
   fb.querySelector('.qnext').addEventListener('click',()=>{ QZ.i++; if(QZ.i<QZ.list.length) quizShow(); else quizEnd(); });
   fb.querySelector('.qnext').focus();
 }
@@ -2736,7 +2752,7 @@ function quizEnd(){
     ${push?'<div class="qpush"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8M15 7h6v6"/></svg> Sterk gedaan op makkelijk! Durf jij het nu op moeilijk, met maar 15 seconden per vraag?<button class="primary" id="qHard">Probeer moeilijk</button></div>':''}
     <p class="qinfo">🔀 Nog een keer? Je krijgt dan 10 nieuwe, willekeurige vragen uit de ${QUIZ.length}.</p>
     <div class="qbtns"><button class="${push?'':'primary'}" id="qAgain"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg> Opnieuw</button><button id="qBack">Terug naar het menu</button></div></div></div>`;
-  const ul=ov.querySelector('.qwrong'); if(ul) QZ.res.filter(r=>!r.good).forEach(r=>{const li=document.createElement('li'); li.innerHTML='<span></span><b></b>'; li.querySelector('span').textContent=r.q; li.querySelector('b').textContent='Antwoord: '+r.right; ul.appendChild(li);});
+  const ul=ov.querySelector('.qwrong'); if(ul) QZ.res.filter(r=>!r.good).forEach(r=>{const li=document.createElement('li'); li.innerHTML='<span></span><div class="qwr">Goed antwoord: <b></b></div>'+(r.rest?'<small></small>':''); li.querySelector('span').textContent=r.q; li.querySelector('b').textContent=r.short; if(r.rest) li.querySelector('small').textContent=r.rest; ul.appendChild(li);});
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
   $('qAgain').addEventListener('click',openQuiz); $('qBack').addEventListener('click',closeQuiz);
   const qh=$('qHard'); if(qh) qh.addEventListener('click',()=>startQuiz('moeilijk'));
