@@ -2421,9 +2421,10 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.61';
+const APP_VERSION='2026-12-11.62';
 const CHANGELOG=[
-  {v:'2026-12-11.61',d:'11 dec',t:'Quiz: 6 nieuwe vragen met nieuwe vraagsoorten (slepen, woorden invullen, tikken op het veld, volgorde), nu 31 vragen'},
+  {v:'2026-12-11.62',d:'12 dec',t:'Quiz: vragen die je goed had komen minder vaak terug (onthouden op je eigen apparaat). Eindpositie-sleepvraag eerst in de tester'},
+  {v:'2026-12-11.61',d:'11 dec',t:'Quiz: 6 nieuwe vragen met nieuwe vraagsoorten (slepen, woorden invullen, tikken op het veld, volgorde), nu 30 vragen'},
   {v:'2026-12-11.60',d:'11 dec',t:'Quiz: bij een fout antwoord staat het goede antwoord dikgedrukt in een eigen vak, met de uitleg eronder'},
   {v:'2026-12-11.59',d:'11 dec',t:'Strafcorner aanvallend: rood 4 weggehaald, nu 4 rode spelers'},
   {v:'2026-12-11.58',d:'11 dec',t:'Quiz: duidelijk dat je elke ronde 10 willekeurige vragen krijgt, dus vaker spelen loont'},
@@ -2720,7 +2721,7 @@ const QUIZ=[
  {id:30,type:'order',extra:10,q:'Omschakelen verdedigend: we verliezen de bal. Zet de stappen in de goede volgorde.',hint:'Tik de stappen aan in de volgorde 1, 2, 3. Tik nog een keer om opnieuw te beginnen.',
   short:'1. We verliezen de bal, 2. de dichtstbijzijnde speler zet druk op de bal, 3. de rest rent naar huis (eigen goal)',ans:'',
   build(box){ return qzOrder(box,['De rest rent naar huis (eigen goal)','We verliezen de bal','De dichtstbijzijnde speler zet druk op de bal'],[1,2,0]); }},
- {id:31,type:'drag',extra:20,q:'De keeper stapt uit. Sleep de 4 verdedigers naar de plek waar ze moeten eindigen.',hint:'Sleep U en L vanuit het vierkant naar hun eindplek. Er zijn geen hulplijnen.',
+ {id:31,draft:true,type:'drag',extra:20,q:'De keeper stapt uit. Sleep de 4 verdedigers naar de plek waar ze moeten eindigen.',hint:'Sleep U en L vanuit het vierkant naar hun eindplek. Er zijn geen hulplijnen.',
   short:'Uitlopers (U) naar de aanvallers, lijnstoppers (L) naast de keeper op de lijn',ans:'De uitlopers rennen naar de aanvallers om druk te zetten. De lijnstoppers gaan naast de keeper op de doellijn staan: zij houden de bal van de lijn en ondersteunen de keeper. Zo start je in een vierkant en eindig je weer in een (groot) vierkant.',
   build(box){
     const svg=qzSvg(box,'300 20 520 470'); qzToken(svg,550,170,'#8e3bbd','K',18);
@@ -2742,13 +2743,15 @@ function openQuiz(){
     <div class="qcard"><h2 class="qq">Hoe moeilijk wil je het?</h2><div class="qans">
     <button class="qopt qlvl" data-m="makkelijk"><b><span class="dot" style="background:#2fa84f"></span> Makkelijk</b><small>30 seconden per vraag</small></button>
     <button class="qopt qlvl" data-m="moeilijk"><b><span class="dot" style="background:#e03b3b"></span> Moeilijk</b><small>15 seconden per vraag</small></button></div>
-    <p class="qinfo">🔀 Je krijgt elke ronde <b>10 willekeurige vragen</b> uit een lijst van <b>${QUIZ.length}</b>. Speel dus vaker, dan krijg je steeds andere vragen!</p></div></div>`;
+    <p class="qinfo">🔀 Je krijgt elke ronde <b>10 willekeurige vragen</b> uit een lijst van <b>${QUIZ.filter(q=>!q.draft).length}</b>. Speel dus vaker, dan krijg je steeds andere vragen! Vragen die je al goed had komen minder vaak terug.</p></div></div>`;
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
   ov.querySelectorAll('.qlvl').forEach(b=>b.addEventListener('click',()=>startQuiz(b.dataset.m)));
 }
 function startQuiz(mode){
   QZ.mode=mode; QZ.secs=mode==='makkelijk'?30:15;
-  QZ.list=shuffle(QUIZ).slice(0,10).map(q=>q.type==='mc'?Object.assign({},q,{order:shuffle(q.opts.map((_,i)=>i))}):Object.assign({},q));
+  let seen={}; try{seen=JSON.parse(localStorage.getItem('zh-qgood')||'{}');}catch(e){}
+  const pool=QUIZ.filter(q=>!q.draft).map(q=>({q,k:Math.pow(Math.random(),1+2*(seen[q.id]||0))})).sort((a,b)=>b.k-a.k).map(x=>x.q);
+  QZ.list=pool.slice(0,10).map(q=>q.type==='mc'?Object.assign({},q,{order:shuffle(q.opts.map((_,i)=>i))}):Object.assign({},q));
   QZ.i=0; QZ.score=0; QZ.res=[]; try{ZT.log('quiz start',mode,'');}catch(e){}
   quizShow();
 }
@@ -2842,6 +2845,7 @@ function quizAnswer(good,btn,typed,timeout){
   if(QZ.locked) return; QZ.locked=true; clearInterval(QZ.timer);
   const q=QZ.list[QZ.i], ov=$('quiz');
   if(good) QZ.score++;
+  try{ const sn=JSON.parse(localStorage.getItem('zh-qgood')||'{}'); sn[q.id]=good?(sn[q.id]||0)+1:0; localStorage.setItem('zh-qgood',JSON.stringify(sn)); }catch(e){}
   const {short,rest}=quizRight(q), right=short+(rest?'. '+rest:'');
   QZ.res.push({q:q.q,good,right,short,rest});
   try{logQuiz(q.id+': '+q.q.slice(0,60),good);}catch(e){}
@@ -2865,7 +2869,7 @@ function quizEnd(){
     <div class="qcard qend"><div class="qscore"><span>${sc}</span>/ ${n}</div><p class="qmsg">${msg}</p><div class="qgijsbox"><img src="${gijsImg}" alt="${gijsAlt}" class="qgijsimg"><p class="qgijs">${gijs}</p></div>
     ${QZ.res.some(r=>!r.good)?'<h3>Dit ging nog niet goed</h3><ul class="qwrong"></ul>':'<p><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 21h8M10 17h4v4"/></svg> Alles goed!</p>'}
     ${push?'<div class="qpush"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8M15 7h6v6"/></svg> Sterk gedaan op makkelijk! Durf jij het nu op moeilijk, met maar 15 seconden per vraag?<button class="primary" id="qHard">Probeer moeilijk</button></div>':''}
-    <p class="qinfo">🔀 Nog een keer? Je krijgt dan 10 nieuwe, willekeurige vragen uit de ${QUIZ.length}.</p>
+    <p class="qinfo">🔀 Nog een keer? Je krijgt dan 10 nieuwe, willekeurige vragen uit de ${QUIZ.filter(q=>!q.draft).length}.</p>
     <div class="qbtns"><button class="${push?'':'primary'}" id="qAgain"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg> Opnieuw</button><button id="qBack">Terug naar het menu</button></div></div></div>`;
   const ul=ov.querySelector('.qwrong'); if(ul) QZ.res.filter(r=>!r.good).forEach(r=>{const li=document.createElement('li'); li.innerHTML='<span></span><div class="qwr">Goed antwoord: <b></b></div>'+(r.rest?'<small></small>':''); li.querySelector('span').textContent=r.q; li.querySelector('b').textContent=r.short; if(r.rest) li.querySelector('small').textContent=r.rest; ul.appendChild(li);});
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
@@ -2884,7 +2888,7 @@ function showQuizList(){
   QUIZ.forEach(q=>{ const li=document.createElement('li');
     const goodIdx=[].concat(q.a!=null?q.a:[]);
     li.innerHTML=`<div class="qahead"><span class="qatype">${({mc:'Meerkeuze',open:'Open',drag:'Sleepvraag',gap:'Ontbrekende woorden',tap:'Tik op het veld',order:'Volgorde'})[q.type]||'Open'}</span><span class="qamedia">${media(q)}</span></div><div class="qaq"></div>${q.img&&IMGS[q.img]?`<img src="${IMGS[q.img]}" alt="">`:''}<ul class="qaopts"></ul><div class="qaans"></div>`;
-    li.querySelector('.qaq').textContent=q.id+'. '+q.q;
+    li.querySelector('.qaq').textContent=q.id+'. '+(q.draft?'(nog in test, staat niet in de quiz) ':'')+q.q;
     const ul=li.querySelector('.qaopts');
     if(q.type==='mc') q.opts.forEach((o,i)=>{const x=document.createElement('li'); x.textContent=(goodIdx.includes(i)?'✓ ':'')+o; if(goodIdx.includes(i)) x.className='ok'; ul.appendChild(x);});
     else if(q.ok){ const x=document.createElement('li'); x.className='ok'; x.textContent='Goed als het antwoord bevat: '+q.ok.join(', ')+((q.no||[]).length?' (maar niet: '+q.no.join(', ').trim()+')':''); ul.appendChild(x); }
