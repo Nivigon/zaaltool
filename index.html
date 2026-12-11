@@ -449,6 +449,22 @@
     body.m-viewer.role-coach #vPointsBox.exp .lmore{display:none}
   }
   .lmore{display:none}
+
+  .svgwrap{position:relative}
+  .ffopen{display:none;position:absolute;top:8px;right:8px;z-index:5;width:40px;height:40px;border-radius:10px;border:none;background:rgba(255,255,255,.92);font-size:22px;line-height:40px;padding:0;cursor:pointer;box-shadow:0 2px 8px #0003}
+  body.m-viewer:not(.tipmode):not(.catmode) .ffopen, body.m-coach .ffopen{display:block}
+  .ffclose,#ffCtl{display:none}
+  body.fieldfs{overflow:hidden}
+  body.fieldfs .svgwrap{position:fixed;inset:0;z-index:600;background:#0e2b40;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  body.fieldfs svg#svg{width:auto !important;height:auto;max-width:100% !important;max-height:calc(100dvh - 130px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important;margin:0 auto;min-height:0 !important}
+  body.fieldfs .ffopen{display:none !important}
+  body.fieldfs .ffclose{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:610;width:48px;height:48px;border-radius:50%;border:none;background:#fff;font-size:22px;font-weight:700;box-shadow:0 4px 14px #0005;cursor:pointer}
+  body.fieldfs #ffCtl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:12px;max-width:900px}
+  #ffCtl button{width:56px;height:48px;border-radius:12px;border:none;background:#fff;font-size:20px;cursor:pointer}
+  #ffCtl #ffPlay{background:var(--accent);color:#fff;width:72px}
+  #ffCtl span{flex-basis:100%;text-align:center;color:#fff;font-size:15px;line-height:1.4}
+  body.fieldfs.ffsingle #ffPrev, body.fieldfs.ffsingle #ffPlay, body.fieldfs.ffsingle #ffNext{display:none}
+  body.fieldfs #appBar, body.fieldfs #tabBar{display:none !important}
 </style>
 </head>
 <body class="m-start">
@@ -625,6 +641,7 @@
     <input class="title" id="title" value="Opstelling Huisje" spellcheck="false">
     <input class="sub" id="sub" placeholder="Ondertitel, bv. team, datum of thema" spellcheck="false">
     </div></div>
+    <div class="svgwrap"><button id="ffOpen" class="ffopen" title="Volledig scherm" aria-label="Volledig scherm">⛶</button><button id="ffClose" class="ffclose" aria-label="Sluiten">✕</button>
     <svg id="svg" viewBox="0 0 1100 580" xmlns="http://www.w3.org/2000/svg">
       <defs></defs>
       <g id="world">
@@ -634,6 +651,7 @@
       <path id="ghost" fill="none" stroke="#fff" stroke-width="4" opacity=".6" style="display:none"/>
       </g>
     </svg>
+    <div id="ffCtl"><button id="ffPrev" aria-label="Vorige stap">◀</button><button id="ffPlay" aria-label="Afspelen">▶</button><button id="ffNext" aria-label="Volgende stap">▶</button><span id="ffCap"></span></div></div>
     <div id="vPlayBox" class="stepbar">
       <span class="sblbl">Stappen</span>
       <button id="vPrev" title="Vorige stap">◀</button>
@@ -2041,6 +2059,26 @@ function updateViewerCtl(){
   $('vPlay').textContent=playing?'⏸ Pauze':'▶ Afspelen';
 }
 $('vPlay').addEventListener('click',togglePlay);
+/* ---------- veld op volledig scherm ---------- */
+function ffSync(){ const n=board&&board.steps?board.steps.length:1; document.body.classList.toggle('ffsingle',n<2);
+  $('ffPlay').textContent=playing?'❚❚':'▶'; $('ffCap').textContent=(board&&board.steps&&board.steps[curStep]&&board.steps[curStep].caption)||''; }
+function openFieldFs(){ if(document.body.classList.contains('fieldfs')) return; document.body.classList.add('fieldfs'); ffSync();
+  try{history.pushState({zfs:1},'');}catch(e){}
+  try{const el=document.documentElement; const p=el.requestFullscreen&&el.requestFullscreen(); if(p&&p.catch)p.catch(()=>{});}catch(e){} }
+function closeFieldFs(fromPop){ if(!document.body.classList.contains('fieldfs')) return; document.body.classList.remove('fieldfs');
+  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  if(!fromPop){try{if(history.state&&history.state.zfs)history.back();}catch(e){}} }
+$('ffOpen').addEventListener('click',e=>{e.stopPropagation();openFieldFs();});
+$('ffClose').addEventListener('click',e=>{e.stopPropagation();closeFieldFs();});
+window.addEventListener('popstate',()=>closeFieldFs(true));
+document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElement&&document.body.classList.contains('fieldfs')) closeFieldFs(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('fieldfs')){e.stopImmediatePropagation();closeFieldFs();} },true);
+const ffGo=d=>{stopPlay();const go=()=>{if(animating){setTimeout(go,80);return;}animateTo(curStep+d);};go();};
+$('ffPrev').addEventListener('click',()=>ffGo(-1)); $('ffNext').addEventListener('click',()=>ffGo(1));
+$('ffPlay').addEventListener('click',()=>{togglePlay();setTimeout(ffSync,30);});
+new MutationObserver(ffSync).observe($('vPlay'),{childList:true,characterData:true,subtree:true});
+setInterval(()=>{ if(document.body.classList.contains('fieldfs')) ffSync(); },300);
+
 $('vNext').addEventListener('click',()=>{stopPlay();const go=()=>{if(animating){setTimeout(go,80);return;}animateTo(curStep+1);};go();});
 $('vPrev').addEventListener('click',()=>{stopPlay();const go=()=>{if(animating){setTimeout(go,80);return;}animateTo(curStep-1);};go();});
 $('vPresent').addEventListener('click',enterPresent);
@@ -2144,8 +2182,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.22';
+const APP_VERSION='2026-12-11.23';
 const CHANGELOG=[
+  {v:'2026-12-11.23',d:'11 dec',t:'Nieuwe knop ⛶ op het veld: animatie of afbeelding op volledig scherm. Terug met ✕, Esc of de terugknop/veeg terug'},
   {v:'2026-12-11.22',d:'11 dec',t:'Tips and Tricks, Wissels: menu per aantal spelers (7 t/m 11) met wisselschema en speeltijd'},
   {v:'2026-12-11.21',d:'11 dec',t:'Tips and Tricks: nieuw onderwerp Opstelling (wie speelt waar)'},
   {v:'2026-12-11.20',d:'11 dec',t:'Omschakelen verdedigend: druk op de bal en naar je huis rennen, met animaties'},
