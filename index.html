@@ -580,6 +580,8 @@
   .qpush{background:#fff4d6;border:1px solid #f0c14d;border-radius:12px;padding:12px 14px;font-size:16px;display:flex;flex-direction:column;gap:10px;align-items:center}.qpush button{padding:12px 18px;font-size:16px}
   .qscore{font-size:30px;font-weight:700;color:#5b6775}.qscore span{font-size:72px;color:var(--accent);font-weight:800}
   .qmsg{font-size:18px;margin:0}
+  .qgijsbox{display:flex;flex-direction:column;align-items:center;gap:0;margin-top:6px}
+  .qgijsimg{width:150px;height:auto;display:block;border-bottom:3px solid var(--accent)}
   .qgijs{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;font-size:24px;color:var(--accent);margin:2px 0 4px}
   .qwrong{list-style:none;padding:0;margin:0;text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
   .qwrong li{background:#fff4f4;border:1px solid #f4c7c7;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
@@ -2398,8 +2400,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.53';
+const APP_VERSION='2026-12-11.54';
 const CHANGELOG=[
+  {v:'2026-12-11.54',d:'11 dec',t:'Quiz: Gijs Venema verschijnt zelf bij je score'},
   {v:'2026-12-11.53',d:'11 dec',t:'Feedback: een ingevulde naam wordt binnen 5 dagen automatisch verwijderd'},
   {v:'2026-12-11.52',d:'11 dec',t:'Quiz: bij een 7 of hoger is Gijs Venema trots op je, lager moedigt hij je aan door te gaan'},
   {v:'2026-12-11.51',d:'11 dec',t:'Passen van de bal: een push is binnen 50 cm voorzwaai'},
@@ -2719,7 +2722,7 @@ function quizEnd(){
   const push=QZ.mode==='makkelijk'&&sc>=8;
   const gijs=(sc/n*10)>=7?'Gijs Venema is trots op je!':'Gijs Venema moedigt je aan: ga vooral nog even door!';
   ov.innerHTML=`<div class="qwrap"><div class="qtop"><b>Quiz</b><span>Klaar!</span><button class="qx" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="qcard qend"><div class="qscore"><span>${sc}</span>/ ${n}</div><p class="qmsg">${msg}</p><p class="qgijs">${gijs}</p>
+    <div class="qcard qend"><div class="qscore"><span>${sc}</span>/ ${n}</div><p class="qmsg">${msg}</p><div class="qgijsbox"><img src="gijs.webp" alt="Gijs Venema met duim omhoog" class="qgijsimg"><p class="qgijs">${gijs}</p></div>
     ${QZ.res.some(r=>!r.good)?'<h3>Dit ging nog niet goed</h3><ul class="qwrong"></ul>':'<p><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 21h8M10 17h4v4"/></svg> Alles goed!</p>'}
     ${push?'<div class="qpush"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8M15 7h6v6"/></svg> Sterk gedaan op makkelijk! Durf jij het nu op moeilijk, met maar 15 seconden per vraag?<button class="primary" id="qHard">Probeer moeilijk</button></div>':''}
     <div class="qbtns"><button class="${push?'':'primary'}" id="qAgain"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg> Opnieuw</button><button id="qBack">Terug naar het menu</button></div></div></div>`;
