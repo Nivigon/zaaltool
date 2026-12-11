@@ -1854,6 +1854,11 @@ const TIPS=[
     {t:'Weinig tijd om in te spelen',x:'Je hebt soms weinig tijd om in te spelen, en een warming-up is in sommige zalen ook lastig. Daarom stellen we het volgende voor.'},
     {t:'Dreierlauf en de keeper inspelen',x:'Instrueer de spelers om samen een dreierlauf te doen, buiten de cirkel van balk naar balk. Bijvoorbeeld: 4 loopt met de bal naar 3, speelt halverwege de bal naar 3 en sluit achter 3 aan. 3 loopt dan met de bal naar 5, speelt halverwege de bal naar 5 en sluit achter 5 aan. 5 loopt met de bal weer naar 4, enzovoort. Zo ben je veel in beweging en heb je veel balcontacten. Dit kan met 3 of met 4 spelers. Ondertussen speelt 2 in de cirkel de keeper in.',mini:'dreier'},
     {t:'Variatie: blok maken en bal afpakken',x:'In plaats van elkaar in te passen, maken de spelers bij de dreierlauf een blok en pakken ze de bal van elkaar af. De ontvangende speler komt naar de aanvallende speler toe gerend en stopt de bal met een blok. Daarna gaat hij zelf met de bal naar de volgende.',mini:'blok'}]},
+  {name:'Passen van de bal',text:'steps',steps:[
+    {t:'Alleen pushen',x:'Je mag de bal in de zaal niet slaan of flatsen. Je mag alleen pushen.'},
+    {t:'Wanneer is het een push?',x:'Het is een push wanneer de stick meer dan 50 cm voorzwaai heeft voordat hij de bal raakt. Soms is hier verwarring over en denkt men dat het 30 cm is.'},
+    {t:'Er zijn meerdere manieren van pushen',x:'Dit betekent niet dat je altijd maar op één manier pusht. De stick tegen de bal aan zetten en duwen is lastiger voor verdedigers om op te reageren. Pushen met een kleine voorzwaai en nazwaai geeft een hardere bal. Ook dat is belangrijk.'},
+    {t:'De backhand push',x:'De bal spelen met een backhand push kan erg waardevol zijn in de zaal. Sommige coaches of trainers verbieden dit nog weleens. AMHC stimuleert creativiteit, en zeker in de zaal of bij een schot op goal is een backhand push een belangrijk wapen. Hoewel het moeilijker is, is het belangrijk om het gebruik ervan te stimuleren.'}]},
   {name:'Opstelling (wie speelt waar)',text:'steps',steps:[
     {t:'Laat spelers hun voorkeur kiezen',x:'Je kunt ervoor kiezen om spelers naar hun eigen voorkeur te vragen. Dat geeft zelfvertrouwen en jij leert de speler beter kennen. Bij de O12 en jonger willen we bij AMHC dat iedere speler in ieder geval 2 posities gehad heeft in het zaalseizoen. Meer kan en mag, maar is geen noodzaak: het zaalseizoen is immers kort.'},
     {t:'Opstelling op kwaliteit: sterk achterin',x:'Maak je de opstelling op basis van kwaliteiten, dan is het een aanrader om de wat sterkere spelers achterin neer te zetten. In de zaal zijn dit spelbepalende posities. Door de kleinere aantallen is balverlies in de opbouw al gauw een doelpunt tegen. Met sterke spelers achterin komt de ploeg vaak meer aan spel toe.'}]},
@@ -1986,7 +1991,7 @@ async function enterViewer(){
   }
 }
 var vCat=null, vBack=null;
-const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Bal afgepakt of bal verloren: snel schakelen'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','Regels en tips voor aanvaller en keeper'],tips:['💡','Wissels, inspelen, blok zetten, opstelling']};
+const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Bal afgepakt of bal verloren: snel schakelen'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','Regels en tips voor aanvaller en keeper'],tips:['💡','Wissels, inspelen, pushen, blok zetten, opstelling']};
 function showCatMenu(){
   stopPlay(); vCat=null; vBack=null; document.body.classList.remove('tipsmenu'); document.body.classList.add('catmode'); document.body.classList.remove('tipmode');
   const m=$('vCatMenu'); m.innerHTML='';
@@ -2371,8 +2376,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.43';
+const APP_VERSION='2026-12-11.44';
 const CHANGELOG=[
+  {v:'2026-12-11.44',d:'11 dec',t:'Tips and Tricks: Passen van de bal (4 lessen). Quiz: 3 nieuwe vragen over pushen'},
   {v:'2026-12-11.43',d:'11 dec',t:'Designer modus: knop Quizvragen bekijken met alle vragen en antwoorden'},
   {v:'2026-12-11.42',d:'11 dec',t:'Quiz: kies makkelijk (30 s) of moeilijk (15 s). Sterk lopen is nu meerkeuze, de wisselvragen zijn vervangen'},
   {v:'2026-12-11.41',d:'11 dec',t:'Quiz: vraag over de bal van de grond is nu ja of nee'},
@@ -2607,6 +2613,9 @@ const QUIZ=[
  {id:18,type:'mc',q:'Wat is de beste tip voor de keeper bij een shoot-out?',media:()=>quizMedia('q18','base-shootout-1','so-keeper',{noLines:true}),opts:['Uit de goal komen en tussen bal en goal blijven','Op de lijn blijven staan','Vroeg gaan liggen'],a:0},
  {id:19,type:'mc',q:'Telt een backhand blok voor de regel "in het blok spelen" als je voeten achter de stick staan?',img:'bhachter',opts:['Ja','Nee'],a:0},
  {id:20,type:'mc',q:'De wedstrijd golft op en neer. Wat doe je als de bal uit is?',opts:['Terug naar de basis: dobbelsteen of huisje','Snel de bal inspelen voor een counter','Iedereen vooruit naar de goal van de tegenstander'],a:0},
+ {id:22,type:'mc',q:'Mag je in de zaal de bal slaan of flatsen?',opts:['Ja','Nee'],a:1,ans:'Nee, in de zaal mag je alleen pushen'},
+ {id:23,type:'mc',q:'Hoeveel voorzwaai hoort bij de regel voor de push in de zaal?',opts:['30 cm','50 cm','1 meter'],a:1,ans:'50 cm (niet 30 cm, daar is vaak verwarring over)'},
+ {id:24,type:'mc',q:'Mag je in de zaal een backhand push gebruiken?',opts:['Ja, AMHC stimuleert dit, zeker bij een schot op goal','Nee, dat is niet toegestaan','Alleen de keeper mag dat'],a:0},
  {id:21,type:'mc',q:'Wie is dit?',img:'nando',opts:['Pieter','Mango','Danny Cassiem','Nando'],a:[1,3],ans:'Nando! Ook bekend als Mango, Nacho en Armango von Lunterkauzen'}];
 const QZ={list:[],i:0,score:0,res:[],timer:null,left:15,locked:false,secs:15,mode:'moeilijk'};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
