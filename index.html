@@ -2427,8 +2427,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.63';
+const APP_VERSION='2026-12-11.64';
 const CHANGELOG=[
+  {v:'2026-12-11.64',d:'12 dec',t:'Quiz: nieuwe sleepvraag eindpositie bij de verdedigende corner live, nu 31 vragen'},
   {v:'2026-12-11.63',d:'12 dec',t:'Quiz: voortgangsbalk Jouw zaalkennis op het eindscherm, met hoeveel vragen je nog niet goed hebt gehad'},
   {v:'2026-12-11.62',d:'12 dec',t:'Quiz: vragen die je goed had komen minder vaak terug (onthouden op je eigen apparaat). Eindpositie-sleepvraag eerst in de tester'},
   {v:'2026-12-11.61',d:'11 dec',t:'Quiz: 6 nieuwe vragen met nieuwe vraagsoorten (slepen, woorden invullen, tikken op het veld, volgorde), nu 30 vragen'},
@@ -2728,17 +2729,17 @@ const QUIZ=[
  {id:30,type:'order',extra:10,q:'Omschakelen verdedigend: we verliezen de bal. Zet de stappen in de goede volgorde.',hint:'Tik de stappen aan in de volgorde 1, 2, 3. Tik nog een keer om opnieuw te beginnen.',
   short:'1. We verliezen de bal, 2. de dichtstbijzijnde speler zet druk op de bal, 3. de rest rent naar huis (eigen goal)',ans:'',
   build(box){ return qzOrder(box,['De rest rent naar huis (eigen goal)','We verliezen de bal','De dichtstbijzijnde speler zet druk op de bal'],[1,2,0]); }},
- {id:31,draft:true,type:'drag',extra:20,q:'De keeper stapt uit. Sleep de 4 verdedigers naar de plek waar ze moeten eindigen.',hint:'Sleep U en L vanuit het vierkant naar hun eindplek. Er zijn geen hulplijnen.',
-  short:'Uitlopers (U) naar de aanvallers, lijnstoppers (L) naast de keeper op de lijn',ans:'De uitlopers rennen naar de aanvallers om druk te zetten. De lijnstoppers gaan naast de keeper op de doellijn staan: zij houden de bal van de lijn en ondersteunen de keeper. Zo start je in een vierkant en eindig je weer in een (groot) vierkant.',
+ {id:31,type:'drag',extra:20,q:'De keeper stapt uit. Sleep de 4 verdedigers naar de plek waar ze moeten eindigen.',hint:'Sleep U en L vanuit het vierkant naar hun eindplek. Er zijn geen hulplijnen.',
+  short:'Uitlopers (U) naar de aanvallers, lijnstoppers (L) naast de keeper op de lijn',ans:'De uitlopers rennen naar de aanvallers om druk te zetten. De lijnstoppers gaan naast de keeper op de doellijn staan, aan elke kant een: zij houden de bal van de lijn en ondersteunen de keeper. Zo start je in een vierkant en eindig je weer in een (groot) vierkant.',
   build(box){
-    const svg=qzSvg(box,'300 20 520 470'); qzToken(svg,550,170,'#8e3bbd','K',18);
-    [[470,450,'2'],[626,460,'3'],[760,410,'5']].forEach(([x,y,l])=>qzToken(svg,x,y,'#d43b3b',l,18));
-    qzToken(svg,780,130,'#d43b3b','1',18); qzEl('circle',{cx:755,cy:134,r:7,fill:'#fff'},svg);
-    const toks=[['U',404,127],['U',448,127],['L',404,88],['L',448,88]].map(([l,x,y])=>{const g=qzToken(svg,x,y,'#0b9a4a',l,18);g._role=l;qzFree(svg,g,()=>qzReady(toks.every(t=>t._moved)));return g;});
-    return ()=>{ const U=toks.filter(t=>t._role==='U'), L=toks.filter(t=>t._role==='L');
-      const uOk=U.every(t=>t._y>215&&t._y<440&&t._x>400&&t._x<780);
-      const lOk=L.every(t=>Math.abs(t._y-150)<45&&Math.abs(t._x-550)>30&&Math.abs(t._x-550)<130)&&(L[0]._x-550)*(L[1]._x-550)<0;
-      return uOk&&lOk; };
+    const Z={U:{x:414,y:363,w:386,h:125},L1:{x:471,y:94,w:65,h:95},L2:{x:556,y:93,w:62,h:97}};
+    const svg=qzSvg(box,'110 25 880 600'); qzToken(svg,550,170,'#8e3bbd','K',22);
+    [[440,575,'2'],[640,585,'3'],[870,490,'5']].forEach(([x,y,l])=>qzToken(svg,x,y,'#d43b3b',l,24));
+    qzToken(svg,780,130,'#d43b3b','1',24); qzEl('circle',{cx:755,cy:134,r:7,fill:'#fff'},svg);
+    const toks=[['U',385,132],['U',440,132],['L',385,78],['L',440,78]].map(([l,x,y])=>{const g=qzToken(svg,x,y,'#0b9a4a',l,24);g._role=l;qzFree(svg,g,()=>qzReady(toks.every(t=>t._moved)));return g;});
+    return ()=>{ const inZ=(t,z)=>t._x>=z.x&&t._x<=z.x+z.w&&t._y>=z.y&&t._y<=z.y+z.h;
+      const U=toks.filter(t=>t._role==='U'), L=toks.filter(t=>t._role==='L');
+      return U.every(t=>inZ(t,Z.U))&&((inZ(L[0],Z.L1)&&inZ(L[1],Z.L2))||(inZ(L[0],Z.L2)&&inZ(L[1],Z.L1))); };
   }}];
 const QZ={list:[],i:0,score:0,res:[],timer:null,left:15,locked:false,secs:15,mode:'moeilijk'};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
