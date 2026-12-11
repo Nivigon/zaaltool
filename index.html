@@ -225,6 +225,7 @@
   .lcard .limg{width:100%;border-radius:10px;display:block}
   .lcard .llink{text-align:left;padding:9px 12px;border-radius:10px;border:1.5px solid #f0c14d;background:#fff8e1;font-weight:600;cursor:pointer;color:#5a4300}
   .tipview img{max-width:100%;border-radius:10px}
+  .tipview .tipback{margin-bottom:10px;padding:9px 14px;border-radius:10px;border:2px solid var(--accent);background:#f4f9fd;color:var(--accent);font-weight:700;cursor:pointer}
   .ltop{display:flex;align-items:center;gap:8px}
   .lnum{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
   .lmeta{font-size:13px;color:var(--muted);font-weight:600}
@@ -1681,10 +1682,10 @@ async function enterViewer(){
     showItem(vItems.find(x=>['anim','pattern','form'].includes(x.kind))||null);
   }
 }
-var vCat=null;
+var vCat=null, vBack=null;
 const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Van verdedigen naar aanvallen en terug'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','In ontwikkeling'],tips:['💡','Wissels, onder druk, blok zetten']};
 function showCatMenu(){
-  stopPlay(); vCat=null; document.body.classList.add('catmode'); document.body.classList.remove('tipmode');
+  stopPlay(); vCat=null; vBack=null; document.body.classList.add('catmode'); document.body.classList.remove('tipmode');
   const m=$('vCatMenu'); m.innerHTML='';
   CATS.forEach(([k,label])=>{
     const n=vItems.filter(x=>x.cat===k).length;
@@ -1695,7 +1696,7 @@ function showCatMenu(){
 }
 $('vCatMenuBtn').addEventListener('click',showCatMenu);
 function showCat(k){
-  vCat=k; document.body.classList.remove('catmode');
+  vCat=k; vBack=null; document.body.classList.remove('catmode');
   $('vCatTitle').textContent=(CATS.find(c=>c[0]===k)||[,''])[1];
   const box=$('vCatList'); box.innerHTML='';
   const ord={form:0,pattern:1,corner:2,anim:3,tip:4};
@@ -1731,6 +1732,11 @@ function showItem(it,keep){
   document.body.classList.toggle('tipmode',!!it&&it.kind==='tip');
   if(it&&it.kind==='tip'){
     stopPlay(); $('tipTitle').textContent=it.name;
+    let bk=$('tipBack'); if(bk) bk.remove();
+    if(vBack){const lbl=(CATS.find(c=>c[0]===vBack.cat)||[,''])[1];
+      bk=document.createElement('button'); bk.id='tipBack'; bk.className='tipback'; bk.textContent='← Terug naar '+lbl+(vBack.idx!=null?' (stap '+(vBack.idx+1)+')':'');
+      bk.addEventListener('click',()=>{const b=vBack; showCat(b.cat); if(b.it){showItem(b.it);} goLesson(b.idx||0);});
+      $('tipView').insertBefore(bk,$('tipTitle'));}
     $('tipBody').innerHTML=it.text?it.text:'<p class="empty">De uitleg voor dit onderwerp volgt binnenkort.</p>';
     $('vPlayBox').style.display='none'; $('vDrawBox').style.display='none';
     return;
@@ -1821,7 +1827,7 @@ function renderPoints(){
     c.querySelector('.lprev').addEventListener('click',()=>goLesson(lessonIdx-1));
     c.querySelector('.lnext').addEventListener('click',()=>goLesson(lessonIdx<n-1?lessonIdx+1:0));
     const gb=c.querySelector('[data-goto]'); if(gb) gb.addEventListener('click',()=>goLesson(+gb.dataset.goto));
-    const lb=c.querySelector('[data-link]'); if(lb) lb.addEventListener('click',()=>{showCat(p.link.cat);const t=vItems.find(x=>x.cat===p.link.cat&&x.name===p.link.name);if(t)showItem(t);});
+    const lb=c.querySelector('[data-link]'); if(lb) lb.addEventListener('click',()=>{const back={cat:vCat,it:vCur,idx:lessonIdx};showCat(p.link.cat);vBack=back;const t=vItems.find(x=>x.cat===p.link.cat&&x.name===p.link.name);if(t)showItem(t);});
     const rp=c.querySelector('.lreplay'); if(rp) rp.addEventListener('click',()=>playLinked(p.anim));
     list.appendChild(c);
     return;
@@ -1874,8 +1880,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.9';
+const APP_VERSION='2026-12-11.10';
 const CHANGELOG=[
+  {v:'2026-12-11.10',d:'11 dec',t:'Kom je via de link bij Het blok in Tips and Tricks, dan staat er een knop Terug naar Press'},
   {v:'2026-12-11.9',d:'11 dec',t:'Press: nieuwe stap 1 Het blok (met foto en link naar Tips and Tricks), stap 2 Teamblok met animatie, laatste stap Golvende wedstrijd. Tips and Tricks: Wat is blok zetten ingevuld'},
   {v:'2026-12-11.8',d:'11 dec',t:'Opbouw: animatie dobbelsteen naar huisje staat duidelijk als voorbeeld. Nieuwe uitlegstap persoonsgebonden: Sophie is de punt van het dak'},
   {v:'2026-12-11.7',d:'11 dec',t:'Shoot-out: animatie hoe het werkt, plus uitlegstappen met animatie voor de aanvaller (uit de lijn) en de keeper (uitkomen en de bal volgen)'},
