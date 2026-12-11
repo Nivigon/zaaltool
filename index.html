@@ -2358,8 +2358,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.40';
+const APP_VERSION='2026-12-11.41';
 const CHANGELOG=[
+  {v:'2026-12-11.41',d:'11 dec',t:'Quiz: vraag over de bal van de grond is nu ja of nee'},
   {v:'2026-12-11.40',d:'11 dec',t:'Quiz: extra vraag. Wie is dit?'},
   {v:'2026-12-11.39',d:'11 dec',t:'Nieuwe naam: AMHC Zaal IQ, met eigen logo op het inlogscherm, beginscherm en menu. De quiz heet nu Test je Zaal IQ'},
   {v:'2026-12-11.38',d:'11 dec',t:'Quiz mij is er: 10 willekeurige vragen uit 20, 15 seconden per vraag, met foto\'s en animaties en een eindscore'},
@@ -2573,7 +2574,7 @@ function quizMedia(key,boardId,animId,opt,view){ if(!MINI[key]){ const fr=quizFr
 const QUIZ=[
  {id:1,type:'mc',q:'Welke houding zie je op deze foto?',img:'kikker',opts:['Worstelaarhouding','Kikkerhouding','Lange-steltenhouding'],a:1},
  {id:2,type:'mc',q:'Telt dit backhand blok (stick naast de voeten) voor de regel "in het blok spelen"?',img:'bhnaast',opts:['Ja','Nee'],a:1},
- {id:3,type:'open',q:'Mag de bal in de zaal van de grond gespeeld worden?',ok:['nee','niet','alleen'],no:['ja '],ans:'Nee, alleen bij een doelpoging'},
+ {id:3,type:'mc',q:'Mag de bal in de zaal van de grond gespeeld worden?',opts:['Ja','Nee'],a:1,ans:'Nee, alleen bij een doelpoging'},
  {id:4,type:'mc',q:'Binnen hoeveel meter moet de aanvaller staan om door het blok spelen een overtreding te maken?',blok:true,opts:['2 meter','3 meter','5 meter'],a:1},
  {id:5,type:'open',q:'Hoe heet deze opstelling?',media:()=>quizMedia('q5','base-press-1','teamblok',{only:['green','k2'],noLines:true,noBall:true}),ok:['dobbelsteen','dobbel'],ans:'Dobbelsteen 5'},
  {id:6,type:'open',q:'Hoe heet deze opstelling in de opbouw?',media:()=>quizMedia('q6','base-opbouw-1','dobbel-naar-huisje',{steps:[1],only:['green','k2'],noLines:true,noBall:true}),ok:['huisje','huis'],no:['omgevallen'],ans:'Huisje'},
