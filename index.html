@@ -1161,7 +1161,7 @@ function addObj(o){objs().push(o); els.set(o.id,makeEl(o,true)); markDirty(); re
 
 svg.addEventListener('pointerdown',e=>{
   if(MODE==='viewer'&&MQ_PHONE.matches)return;
-  if(MODE==='viewer'&&!(profile.role==='coach'&&['run','pen'].includes(tool))){select(null);return;}
+  if(MODE==='viewer'&&!(['run','pen'].includes(tool))){select(null);return;}
   if(animating||document.body.classList.contains('clean'))return;
   const p=pt(e);
   if(['run','pass','line','pen'].includes(tool)){
@@ -1879,7 +1879,7 @@ async function setMode(m){
   if(m==='viewer'&&MODE!=='viewer'){prevTool=tool;}
   MODE=m;
   document.body.classList.remove('role-speler','role-coach');
-  if(profile.role) document.body.classList.add('role-'+profile.role);
+  if(profile.role) document.body.classList.add('role-coach'); // speler en coach krijgen dezelfde app-weergave
   document.body.classList.remove('m-start','m-menu','m-designer','m-coach','m-viewer');
   document.body.classList.add('m-'+m);
   $('scrStart').style.display=m==='start'?'':'none';
@@ -1929,7 +1929,7 @@ async function enterViewer(){
     its.forEach(it=>{const b=document.createElement('button');b.className='vitem';b.textContent=formLabel(it.name);b.addEventListener('click',()=>showItem(it));it.btn=b;el2.appendChild(b);});
   };
   box('vAnims','Animaties','anim'); box('vPatterns','Patronen','pattern'); box('vForms','Opstellingen','form');
-  if(profile.role==='coach'){
+  if(true){
     showCatMenu();
   }else{
     showItem(vItems.find(x=>['anim','pattern','form'].includes(x.kind))||null);
@@ -2176,7 +2176,7 @@ function showItem(it,keep){
     showView(tb); applyPatternTo(it.name); render();
   }else{
     const tb=tempBoard(formLabel(it.name)); tb.sub='Opstelling';
-    const green=profile.role==='coach';
+    const green=true;
     tb.anims[0].steps[0].objs=green?teamObjs([],'green','k2',false,it.name):teamObjs([],'red','k1',true,it.name);
     tb.explain=green?{green:{form:it.name,text:uitlegText(it.name)}}:{red:{form:it.name,text:uitlegText(it.name)}};
     showView(tb);
@@ -2225,7 +2225,7 @@ document.querySelectorAll('#vDrawBox .vsw').forEach(b=>b.addEventListener('click
 }));
 $('vErase').addEventListener('click',()=>{board.steps[curStep].objs=objs().filter(o=>!isLine(o));render();});
 const LS_OPM='zh-formaties-opmerkingen';
-function opmKey(it){return it?((it.cat&&profile.role==='coach'?it.cat+':':'')+it.kind+':'+(it.kind==='anim'?(it.board.id+':'+((it.board.anims[it.ai]||{}).id||it.ai)):it.name)):'';}
+function opmKey(it){return it?((it.cat?it.cat+':':'')+it.kind+':'+(it.kind==='anim'?(it.board.id+':'+((it.board.anims[it.ai]||{}).id||it.ai)):it.name)):'';}
 
 /* ---------- opmerkingen als uitklapbare punten, met optionele animatie ---------- */
 // basismodel: vaste punten per onderdeel (sleutel = soort:naam), aangevuld door Claude
@@ -2318,8 +2318,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.36';
+const APP_VERSION='2026-12-11.37';
 const CHANGELOG=[
+  {v:'2026-12-11.37',d:'11 dec',t:'Spelers krijgen nu dezelfde weergave als coaches (menu, uitleg, animaties)'},
   {v:'2026-12-11.36',d:'11 dec',t:'Omgevallen huisje stap 6 verbeterd: 5 zakt schuin naar achter en zet samen met 3 de as dicht'},
   {v:'2026-12-11.35',d:'11 dec',t:'Inlogscherm met code bij het openen (één keer per apparaat)'},
   {v:'2026-12-11.34',d:'11 dec',t:'Niveau gevorderd staat op slot (in ontwikkeling)'},
