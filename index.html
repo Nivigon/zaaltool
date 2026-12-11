@@ -325,6 +325,12 @@
   body.tipmode .sheet{display:none !important}
   body.tipmode #vPointsBox{display:none !important}
   #catNote{position:fixed;inset:0;z-index:200;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  #dzPw{position:fixed;inset:0;z-index:300;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  #dzPw .cnbox{background:#fff;border-radius:16px;max-width:360px;width:100%;padding:22px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  #dzPw p{font-size:18px;font-weight:700;margin:6px 0 12px}
+  #dzPw input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:2px solid #d5dbe3;border-radius:10px;margin-bottom:6px}
+  #dzPw .cnhint{color:#a32d2d;min-height:18px;font-size:13px;margin-bottom:8px}
+  #dzPw button{padding:10px 16px;font-size:15px}
   #catNote .cnbox{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px 22px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
   #catNote .cnic{font-size:34px}
   #catNote p{font-size:17px;font-weight:600;margin:8px 0 16px;color:#1b2733}
@@ -1769,7 +1775,22 @@ $('toSettings').addEventListener('click',()=>{backMode=MODE;setMode('start');});
 $('toMenu').addEventListener('click',()=>setMode('menu'));
 $('goCoach').addEventListener('click',()=>setMode('coach'));
 $('goViewer').addEventListener('click',()=>setMode('viewer'));
-$('dzBtn').addEventListener('click',()=>setMode(MODE==='designer'?'menu':'designer'));
+const DZ_HASH='839fc3bbde340e90be0ebb1b218e23145f06b00248fb14cafbb01ad2da18e041';
+async function sha256hex(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function dzUnlocked(){try{return sessionStorage.getItem('zh-dz-ok')==='1';}catch(e){return false;}}
+function askDzPassword(onOk){
+  let ov=$('dzPw'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='dzPw';
+  ov.innerHTML='<form class="cnbox"><div class="cnic">🔒</div><p>Designer modus</p><input type="password" id="dzPwIn" placeholder="Wachtwoord" autocomplete="current-password"><div class="cnhint" id="dzPwErr"></div><button type="submit" class="primary">Openen</button> <button type="button" id="dzPwX">Annuleren</button></form>';
+  document.body.appendChild(ov); const inp=ov.querySelector('#dzPwIn'); setTimeout(()=>inp.focus(),50);
+  ov.querySelector('#dzPwX').addEventListener('click',()=>ov.remove());
+  ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+  ov.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();
+    let ok=false; try{ok=(await sha256hex(inp.value))===DZ_HASH;}catch(_){ok=false;}
+    if(ok){try{sessionStorage.setItem('zh-dz-ok','1');}catch(_){} ov.remove(); onOk();}
+    else{ $('dzPwErr').textContent='Wachtwoord klopt niet. Probeer het opnieuw.'; inp.value=''; inp.focus(); }});
+}
+$('dzBtn').addEventListener('click',()=>{ if(MODE==='designer'){setMode('menu');return;} if(dzUnlocked()) setMode('designer'); else askDzPassword(()=>setMode('designer')); });
 function whoLabel(){return (ROLES[profile.role]||'')+' · '+(LEVELS[profile.level]||'');}
 
 var prevTool=null;
@@ -2182,8 +2203,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.24';
+const APP_VERSION='2026-12-11.25';
 const CHANGELOG=[
+  {v:'2026-12-11.25',d:'11 dec',t:'Designer modus achter een wachtwoord'},
   {v:'2026-12-11.24',d:'11 dec',t:'Opbouw stap 6: de verdediger past zijn hoek aan naar buiten (richting zijlijn) in plaats van de as in'},
   {v:'2026-12-11.23',d:'11 dec',t:'Nieuwe knop ⛶ op het veld: animatie of afbeelding op volledig scherm. Terug met ✕, Esc of de terugknop/veeg terug'},
   {v:'2026-12-11.22',d:'11 dec',t:'Tips and Tricks, Wissels: menu per aantal spelers (7 t/m 11) met wisselschema en speeltijd'},
