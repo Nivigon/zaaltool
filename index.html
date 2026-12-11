@@ -2,7 +2,14 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zaaltool">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Zaalhockey formaties</title>
 <script id="embedded" type="application/json">null</script>
 <style>
@@ -341,6 +348,58 @@
     .bar{padding:8px;gap:6px}
     .grp{padding-right:6px}
   }
+
+  #appChrome>*{display:none}
+  .grab{display:none}
+  .lprog{display:none}
+  @media (max-width:700px){
+    body.m-viewer.role-coach #appBar{display:flex;position:fixed;top:0;left:0;right:0;z-index:40;align-items:center;justify-content:space-between;height:52px;padding:0 6px;padding-top:env(safe-area-inset-top);box-sizing:content-box;background:#fff;border-bottom:1px solid #e3e7ec}
+    #appBar>button{width:44px;height:44px;border:none;background:none;font-size:22px;color:var(--ink,#1b2733);border-radius:10px}
+    #appBar b{font-size:17px}
+    #abMenu{display:none;position:absolute;right:8px;top:calc(50px + env(safe-area-inset-top));background:#fff;border:1px solid #dfe4ea;border-radius:12px;box-shadow:0 10px 30px #0002;padding:6px;flex-direction:column;min-width:210px}
+    #abMenu.open{display:flex}
+    #abMenu button{text-align:left;padding:12px 12px;border:none;background:none;font-size:16px;border-radius:8px}
+    body.m-viewer.role-coach #tabBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid #e3e7ec;padding:4px 2px calc(6px + env(safe-area-inset-bottom))}
+    #tabBar button:focus,#tabBar button:focus-visible{outline:none !important;box-shadow:none !important;border:none !important}
+    #tabBar button.on{border:none !important;box-shadow:none !important;background:none !important}
+    #tabBar button{flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:#6b7785;padding:4px 0;min-width:0}
+    #tabBar button span{font-size:21px;filter:grayscale(1);opacity:.6}
+    #tabBar button.on{color:var(--accent);font-weight:700}
+    #tabBar button.on span{filter:none;opacity:1}
+    #moreSheet{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:41;background:#fff;border:1px solid #dfe4ea;border-radius:14px;box-shadow:0 10px 30px #0003;padding:6px;flex-direction:column}
+    body.m-viewer.role-coach #moreSheet.open{display:flex}
+    #moreSheet button{text-align:left;padding:14px;border:none;background:none;font-size:17px;border-radius:10px}
+    body.m-viewer.role-coach #installTip.open{display:flex;position:fixed;inset:0;z-index:300;background:rgba(10,25,40,.55);align-items:center;justify-content:center;padding:16px}
+    #installTip .itbox{background:#fff;border-radius:16px;padding:20px;max-width:420px;font-size:15px;line-height:1.5}
+    #installTip .itbox button{width:100%;margin-top:6px;padding:12px}
+    body.m-viewer.role-coach #modeBar, body.m-viewer.role-coach .cathead, body.m-viewer.role-coach #vCatList{display:none !important}
+    body.m-viewer.role-coach #upWrap, body.m-viewer.role-coach #dzBtn{display:none !important}
+    body.m-viewer.role-coach .wrap{padding-top:calc(60px + env(safe-area-inset-top))}
+    body.m-viewer.role-coach.catmode .wrap, body.m-viewer.role-coach.tipmode .wrap{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+    body.m-viewer.role-coach .sheet{padding:0;border:none;background:transparent;box-shadow:none}
+    body.m-viewer.role-coach .sheetHead, body.m-viewer.role-coach #vPlayBox, body.m-viewer.role-coach #explain{display:none !important}
+    body.m-viewer.role-coach .caption{display:none !important}
+    body.m-viewer.role-coach.rotfield svg#svg{max-height:calc(100dvh - 375px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:220px}
+    body.m-viewer.role-coach:not(.catmode):not(.tipmode){padding-bottom:0}
+    body.m-viewer.role-coach:not(.catmode):not(.tipmode) .wrap{padding-bottom:calc(290px + env(safe-area-inset-bottom))}
+    body.m-viewer.role-coach.tipmode #vPointsBox{display:none}
+    body.m-viewer.role-coach:not(.catmode):not(.tipmode) #vPointsBox{bottom:calc(60px + env(safe-area-inset-bottom));max-height:none;border-top:1px solid #dfe4ea;padding-top:4px;overflow:visible}
+    body.m-viewer.role-coach:not(.catmode):not(.tipmode) #vPointsBox.exp{max-height:calc(100dvh - 140px);overflow:auto}
+    body.m-viewer.role-coach #vPointsBox .pthd{display:none}
+    body.m-viewer.role-coach .grab{display:block;position:sticky;top:-4px;z-index:2;height:22px;margin:-4px -12px 0;background:#fff;cursor:pointer}
+    body.m-viewer.role-coach .grab:before{content:'';display:block;width:44px;height:5px;border-radius:3px;background:#c9d0d8;margin:8px auto 0}
+    body.m-viewer.role-coach .lprog{display:block;height:5px;background:#e8edf2;border-radius:3px;overflow:hidden}
+    body.m-viewer.role-coach .lprog i{display:block;height:100%;background:var(--accent);border-radius:3px}
+    body.m-viewer.role-coach .ldots, body.m-viewer.role-coach .lnum{display:none}
+    body.m-viewer.role-coach #vPointsBox:not(.exp) .ltext{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    body.m-viewer.role-coach #vPointsBox:not(.exp) .limg, body.m-viewer.role-coach #vPointsBox:not(.exp) .lanim, body.m-viewer.role-coach #vPointsBox:not(.exp) .llink{display:none}
+    body.m-viewer.role-coach #vPointsBox:not(.exp) .lcard{gap:6px}
+    body.m-viewer.role-coach .lnav button{padding:12px;font-size:16px}
+    body.m-viewer.role-coach .lnav .lnext{flex:2}
+    body.m-viewer.role-coach .lmore{display:block;font-size:12px;color:#6b7785;text-align:center;margin-top:-2px}
+    body.m-viewer.role-coach #vPointsBox.exp .lmore{display:none}
+  }
+  .lmore{display:none}
 </style>
 </head>
 <body class="m-start">
@@ -385,6 +444,13 @@
   </div>
 </div>
 
+<div id="appChrome">
+<div id="appBar"><button id="abBack" aria-label="Terug">←</button><b id="abTitle">Zaalhockey voor mij</b><button id="abMore" aria-label="Meer">⋯</button>
+  <div id="abMenu"><button data-a="settings">⚙ Instellingen</button><button data-a="menu">🏠 Hoofdmenu</button><button data-a="updates">🆕 Laatste updates</button><button data-a="install">📲 Zet op beginscherm</button></div></div>
+<nav id="tabBar"><button data-cat="verdediging"><span>🛡️</span>Press</button><button data-cat="opbouw"><span>🏗️</span>Opbouw</button><button data-cat="omschakelen"><span>🔄</span>Omschakelen</button><button data-cat="strafcorner"><span>🎯</span>Corner</button><button data-cat="meer"><span>⋯</span>Meer</button></nav>
+<div id="moreSheet"><button data-cat="shootout">🥅 Shoot-out</button><button data-cat="tips">💡 Tips and Tricks</button></div>
+<div id="installTip"><div class="itbox"><b>Zet de zaaltool op je beginscherm</b><p><b>iPhone (Safari):</b> tik onderaan op het deel-icoon (vierkant met pijl omhoog) en kies <b>Zet op beginscherm</b>.</p><p><b>Android (Chrome):</b> tik rechtsboven op ⋮ en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.</p><p>Daarna opent de tool schermvullend, als een app.</p><button id="itClose" class="primary">Begrepen</button></div></div>
+</div>
 <div class="wrap">
   <div id="modeBar"><span class="pill" id="modePill"></span><span id="modeWho"></span><button class="setbtn" id="toSettings" style="margin-left:auto">⚙ Instellingen</button><button class="linkbtn" id="toMenu">← Hoofdmenu</button></div>
 
@@ -542,7 +608,7 @@
   </div>
   <div class="tipview" id="tipView"><h2 id="tipTitle"></h2><div id="tipBody"></div></div>
   <aside id="vSide">
-    <div class="vbox" id="vPointsBox">
+    <div class="vbox" id="vPointsBox"><div class="grab" id="ptGrab"></div>
       <div class="pthd"><h4>Uitleg</h4><button id="ptEdit" class="ptedit">✎ Bewerken</button></div>
       <div id="ptList" class="ptlist"></div>
       <div id="ptEditor" class="pteditor"></div>
@@ -622,10 +688,11 @@ const SRC={
   screens:document.getElementById('screens').outerHTML,
   dz:document.getElementById('dzBtn').outerHTML,
   up:document.getElementById('upWrap').outerHTML,
+  chrome:document.getElementById('appChrome').outerHTML,
 };
 function buildHtml(data){
   return '<!DOCTYPE html>\n<html lang="nl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Zaalhockey formaties</title>\n'
-    +'<script id="embedded" type="application/json">'+data+'</'+'script>\n'+SRC.css+'\n</head>\n<body class="m-start">\n'+SRC.screens+'\n'+SRC.dz+'\n'+SRC.up+'\n'+SRC.wrap+'\n\n'+SRC.fsbar+'\n\n'+SRC.pbar+'\n\n<'+'script>'+SRC.js+'</'+'script>\n</body>\n</html>\n';
+    +'<script id="embedded" type="application/json">'+data+'</'+'script>\n'+SRC.css+'\n</head>\n<body class="m-start">\n'+SRC.screens+'\n'+SRC.dz+'\n'+SRC.up+'\n'+SRC.chrome+'\n'+SRC.wrap+'\n\n'+SRC.fsbar+'\n\n'+SRC.pbar+'\n\n<'+'script>'+SRC.js+'</'+'script>\n</body>\n</html>\n';
 }
 const NS='http://www.w3.org/2000/svg';
 const S=25, OX=50, OY=40, W=40*S, H=20*S, CY=OY+H/2;
@@ -1685,7 +1752,7 @@ async function enterViewer(){
   }
 }
 var vCat=null, vBack=null;
-const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Van verdedigen naar aanvallen en terug'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','In ontwikkeling'],tips:['💡','Wissels, onder druk, blok zetten']};
+const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Van verdedigen naar aanvallen en terug'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','Regels en tips voor aanvaller en keeper'],tips:['💡','Wissels, onder druk, blok zetten']};
 function showCatMenu(){
   stopPlay(); vCat=null; vBack=null; document.body.classList.remove('tipsmenu'); document.body.classList.add('catmode'); document.body.classList.remove('tipmode');
   const m=$('vCatMenu'); m.innerHTML='';
@@ -1695,8 +1762,32 @@ function showCatMenu(){
     b.innerHTML=`<span class="ic">${CAT_INFO[k][0]}</span><b>${label}</b><small>${CAT_INFO[k][1]}${n?' · '+n+(n===1?' onderdeel':' onderdelen'):''}</small>`;
     b.addEventListener('click',()=>showCat(k)); m.appendChild(b);
   });
+  updateAppBar();
 }
 $('vCatMenuBtn').addEventListener('click',showCatMenu);
+/* ---------- app-gevoel op de telefoon ---------- */
+function updateAppBar(){
+  const lbl=vCat?((CATS.find(c=>c[0]===vCat)||[,''])[1]).replace(' (verdediging)','').replace(' (aanval)',''):'Zaalhockey voor mij';
+  $('abTitle').textContent=lbl;
+  document.querySelectorAll('#tabBar button').forEach(b=>b.classList.toggle('on',b.dataset.cat===vCat||(b.dataset.cat==='meer'&&(vCat==='shootout'||vCat==='tips'))));
+  $('moreSheet').classList.remove('open'); $('abMenu').classList.remove('open');
+}
+$('abBack').addEventListener('click',()=>{ if(vCat) showCatMenu(); else $('toMenu').click(); });
+$('abMore').addEventListener('click',e=>{e.stopPropagation();$('abMenu').classList.toggle('open');$('moreSheet').classList.remove('open');});
+$('abMenu').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b) return; $('abMenu').classList.remove('open');
+  const a=b.dataset.a; if(a==='settings')$('toSettings').click(); else if(a==='menu')$('toMenu').click(); else if(a==='updates'){$('upWrap').style.setProperty('display','block','important');$('upBtn').click();} else if(a==='install')$('installTip').classList.add('open');});
+$('itClose').addEventListener('click',()=>$('installTip').classList.remove('open'));
+document.querySelectorAll('#tabBar button, #moreSheet button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();
+  if(b.dataset.cat==='meer'){$('moreSheet').classList.toggle('open');$('abMenu').classList.remove('open');return;}
+  showCat(b.dataset.cat);}));
+document.addEventListener('click',e=>{ if(!e.target.closest('#abMenu,#abMore')) $('abMenu').classList.remove('open'); if(!e.target.closest('#moreSheet,#tabBar')) $('moreSheet').classList.remove('open'); });
+(function(){ const box=$('vPointsBox'); let y0=null;
+  const tog=v=>box.classList.toggle('exp',v);
+  $('ptGrab').addEventListener('click',()=>tog());
+  box.addEventListener('touchstart',e=>{ if(box.classList.contains('exp')&&box.scrollTop>0){y0=null;return;} y0=e.touches[0].clientY; },{passive:true});
+  box.addEventListener('touchend',e=>{ if(y0==null) return; const d=e.changedTouches[0].clientY-y0; if(d<-35) tog(true); else if(d>35) tog(false); y0=null; },{passive:true});
+})();
+
 function showCat(k){
   vCat=k; vBack=null; document.body.classList.toggle('tipsmenu',k==='tips'); document.body.classList.remove('catmode');
   $('vCatTitle').textContent=(CATS.find(c=>c[0]===k)||[,''])[1];
@@ -1708,6 +1799,7 @@ function showCat(k){
   const kindLbl={anim:'Animatie',pattern:'Patroon',form:'Opstelling',corner:'Strafcorner',tip:'Tip'};
   its.forEach(it=>{const b=document.createElement('button');b.className='vitem';b.textContent=formLabel(it.name);b.title=kindLbl[it.kind]||'';b.addEventListener('click',()=>showItem(it));it.btn=b;box.appendChild(b);});
   if(k==='tips') showTipMenu(); else showItem(its[0]||null);
+  updateAppBar(); $('vPointsBox').classList.remove('exp'); window.scrollTo(0,0);
   showCatNote(k);
 }
 function showTipMenu(){
@@ -1808,7 +1900,7 @@ function opmKey(it){return it?((it.cat&&profile.role==='coach'?it.cat+':':'')+it
 
 /* ---------- opmerkingen als uitklapbare punten, met optionele animatie ---------- */
 // basismodel: vaste punten per onderdeel (sleutel = soort:naam), aangevuld door Claude
-const BASE_POINTS={"verdediging:form:Dobbelsteen 5": [{"t": "Het blok", "x": "In de zaal mag de bal niet van de grond gespeeld worden, alleen bij een doelpoging. Daarom is het slim om je stick laag op de grond te houden. Hiermee bescherm je de passlijn en moet een tegenstander om je heen lopen.", "img": "blok", "link": {"cat": "tips", "name": "Wat is blok zetten", "label": "Meer over het blok: Tips and Tricks"}}, {"t": "Teamblok", "x": "Door het blok en omdat de bal niet van de grond mag, kun je als team ook je eigen teamblok maken. Hierbij denk je niet in koppeltjes of mannetjes, maar dek je samen passlijnen af. Een tegenstander moet dan niet om één blok heen hockeyen, maar om een heel team dat blokt.", "anim": {"b": "base-press-1", "a": "teamblok"}, "goto": {"i": 0, "label": "Terug naar stap 1: Het blok"}}, {"t": "Opstelling", "x": "We spelen bij AMHC bij de jongste jeugd en junioren in een dobbelsteen 5. Je hebt andere systemen en sommige teams gebruiken die, maar dit is de eenvoudigste en wordt voor de meeste teams aangeraden.", "anim": null}, {"t": "Lijnen, geen man", "x": "Je kunt verdedigen door mandekking te spelen of zone (lijnen verdedigen). Bij AMHC proberen we lijnen te verdedigen. Dit doen we in een dobbelsteen 5. Samen verdedig je de passlijnen van je verdediging naar voren.", "anim": null}, {"t": "Schuif mee, ben één geheel", "x": "Volg samen de bal. Gaat de bal naar de andere kant, dan schuift de hele dobbelsteen mee en zet de dichtstbijzijnde voorste speler druk.", "anim": {"b": "base-press-1", "a": "schuif-mee"}}, {"t": "De driehoek houdt het midden dicht", "x": "De voorste drie (4, 5 en 3) maken samen een driehoek. Daar mag geen bal tussendoor. Als driehoek houd je het midden dicht.", "anim": {"b": "base-press-1", "a": "driehoek"}}, {"t": "Balkant en hulpkant", "x": "De links- of rechtsachter aan de kant van de bal is verantwoordelijk voor de balk aan die kant. De andere verdediger komt helpen vanaf de andere kant, de hulpkant. Maar niet te veel, want hij moet op tijd weer terug kunnen zijn.", "anim": {"b": "base-press-1", "a": "balkant"}}, {"t": "Eén geheel: hoog aan de balk", "x": "Zorg dat het één geheel blijft. Als de verdedigers te ver naar achteren blijven, ontstaat er te veel ruimte aan de balk. De verdediger aan de kant van de bal staat daarom hoog aan de balk, dicht bij de voorste drie.", "anim": {"b": "base-press-1", "a": "geheel"}}, {"t": "Keeper eruit bij achterstand", "x": "Een optie in de zaal is om bij een achterstand je keeper te wisselen voor een veldspeler. Je neemt hiermee meer risico, je doet het om iets te forceren. Het idee is dat je met een extra speler meer druk naar voren kunt zetten. Als dit al gebeurt, dan meestal in de laatste paar minuten van de wedstrijd. Let op(!): doe dit alleen als je team van tevoren weet dat je dit mogelijk gaat doen bij een achterstand. Het is niet altijd nodig.", "anim": {"b": "base-press-1", "a": "keeper-eruit"}}, {"t": "Golvende wedstrijd: terug naar de basis", "x": "Golft de wedstrijd veel op en neer? Gebruik dan de momenten dat de bal uit is om je met je team weer te focussen op de dobbelsteen (verdedigen) of het huisje (opbouw). Coach je spelers daarbij individueel op het blok.", "goto": {"i": 0, "label": "Bekijk stap 1: Het blok"}}], "opbouw:form:Huisje": [{"t": "Formatie", "x": "We spelen in de opbouw (aanval) met een huisje. Je spreekt af dat één van de hoge spelers in de dobbelsteen diep gaat staan. Die maakt het veld lang. De andere twee gaan op het middenveld spelen.", "anim": null}, {"t": "Positie of persoon", "x": "Je kunt ervoor kiezen om dit positiegebonden te maken. Bijvoorbeeld: de linksvoor gaat middenveld spelen als we de bal hebben. Je kunt er ook persoonlijke afspraken over maken. Bijvoorbeeld: Louisa, als we de bal hebben ga jij diep (hoog) spelen als spits. Loes, jij gaat samen met de midden-midden van de dobbelsteen op het middenveld spelen.", "anim": null}, {"t": "Van dobbelsteen naar huisje (voorbeeld)", "x": "Dit is een voorbeeld van hoe de dobbelsteen 5 verandert in het huisje: 5 gaat diep en maakt het veld lang, 3 en 4 spelen samen op het middenveld en de backs maken het veld breed.", "anim": {"b": "base-opbouw-1", "a": "dobbel-naar-huisje"}}, {"t": "Persoonsgebonden: Sophie is de punt", "x": "Maak je het persoonsgebonden, dan maakt het niet uit waar iemand in de dobbelsteen staat. Bijvoorbeeld: Sophie is als we de bal hebben de punt van het dak. Staat zij in de dobbelsteen op een andere plek dan in het voorbeeld, dan loopt zij toch naar voren. Je eindigt in hetzelfde huisje.", "anim": {"b": "base-opbouw-1", "a": "persoon-punt"}}], "shootout:anim:base-shootout-1:so-werking": [{"t": "Zo werkt de shoot-out", "x": "Let op: de shoot-out komt alleen bij de O10 voor, en soms bij toernooien in andere categorieën.\n\n• Startplek van de nemer: hij begint op de middenlijn en vertrekt zodra de speelbegeleider fluit.\n• Hoeveel tijd hij heeft: er is geen tijdslimiet. In de praktijk heeft hij zo lang als de verdedigers nodig hebben om hem in te halen.\n• Startplek van de verdedigers: op het fluitsignaal staan alle spelers, behalve de keeper en de nemer, in de cirkel van de aanvallende partij. Na de start mogen ze uit die cirkel komen en meedoen. Ze sprinten dus vanaf de andere kant van de zaal achter de nemer aan.\n\nBron: KNHB speelregels zaal (okt 2025)", "anim": {"b": "base-shootout-1", "a": "so-werking"}}, {"t": "Tip voor de aanvaller: uit de lijn", "x": "Loop een klein stukje uit de lijn van de keeper, dus naar rechts (forehand) voordat je schiet. Zo moet de keeper bewegen. Een dummy zorgt hier al voor.", "anim": {"b": "base-shootout-1", "a": "so-aanvaller"}}, {"t": "Tip voor de keeper: kom uit je goal", "x": "De keeper kan het beste uit zijn goal komen en naar de bal toe stappen. Probeer de bal met je voeten te volgen, zodat je altijd tussen de bal en de goal blijft.", "anim": {"b": "base-shootout-1", "a": "so-keeper"}}]};
+const BASE_POINTS={"verdediging:form:Dobbelsteen 5": [{"t": "Het blok", "x": "In de zaal mag de bal niet van de grond gespeeld worden, alleen bij een doelpoging. Daarom is het slim om je stick laag op de grond te houden. Hiermee bescherm je de passlijn en moet een tegenstander om je heen lopen.", "img": "blok", "link": {"cat": "tips", "name": "Wat is blok zetten", "label": "Meer over het blok: Tips and Tricks"}}, {"t": "Teamblok", "x": "Door het blok en omdat de bal niet van de grond mag, kun je als team ook je eigen teamblok maken. Hierbij denk je niet in koppeltjes of mannetjes, maar dek je samen passlijnen af. Een tegenstander moet dan niet om één blok heen hockeyen, maar om een heel team dat blokt.", "anim": {"b": "base-press-1", "a": "teamblok"}, "goto": {"i": 0, "label": "Terug naar stap 1: Het blok"}}, {"t": "Opstelling", "x": "We spelen bij AMHC bij de jongste jeugd en junioren in een dobbelsteen 5. Je hebt andere systemen en sommige teams gebruiken die, maar dit is de eenvoudigste en wordt voor de meeste teams aangeraden.", "anim": null}, {"t": "Lijnen, geen man", "x": "Je kunt verdedigen door mandekking te spelen of zone (lijnen verdedigen). Bij AMHC proberen we lijnen te verdedigen. Dit doen we in een dobbelsteen 5. Samen verdedig je de passlijnen van je verdediging naar voren.", "anim": null}, {"t": "Schuif mee, ben één geheel", "x": "Volg samen de bal. Gaat de bal naar de andere kant, dan schuift de hele dobbelsteen mee en zet de dichtstbijzijnde voorste speler druk.", "anim": {"b": "base-press-1", "a": "schuif-mee"}}, {"t": "De driehoek houdt het midden dicht", "x": "De voorste drie (4, 5 en 3) maken samen een driehoek. Daar mag geen bal tussendoor. Als driehoek houd je het midden dicht.", "anim": {"b": "base-press-1", "a": "driehoek"}}, {"t": "Balkant en hulpkant", "x": "De links- of rechtsachter aan de kant van de bal is verantwoordelijk voor de balk aan die kant. De andere verdediger komt helpen vanaf de andere kant, de hulpkant. Maar niet te veel, want hij moet op tijd weer terug kunnen zijn.", "anim": {"b": "base-press-1", "a": "balkant"}}, {"t": "Eén geheel: hoog aan de balk", "x": "Zorg dat het één geheel blijft. Als de verdedigers te ver naar achteren blijven, ontstaat er te veel ruimte aan de balk. De verdediger aan de kant van de bal staat daarom hoog aan de balk, dicht bij de voorste drie.", "anim": {"b": "base-press-1", "a": "geheel"}}, {"t": "Keeper eruit bij achterstand", "x": "Let op: bij de O10 kan en mag dit niet.\n\nEen optie in de zaal is om bij een achterstand je keeper te wisselen voor een veldspeler. Je neemt hiermee meer risico, je doet het om iets te forceren. Het idee is dat je met een extra speler meer druk naar voren kunt zetten. Als dit al gebeurt, dan meestal in de laatste paar minuten van de wedstrijd. Let op(!): doe dit alleen als je team van tevoren weet dat je dit mogelijk gaat doen bij een achterstand. Het is niet altijd nodig.", "anim": {"b": "base-press-1", "a": "keeper-eruit"}}, {"t": "Golvende wedstrijd: terug naar de basis", "x": "Golft de wedstrijd veel op en neer? Gebruik dan de momenten dat de bal uit is om je met je team weer te focussen op de dobbelsteen (verdedigen) of het huisje (opbouw). Coach je spelers daarbij individueel op het blok.", "goto": {"i": 0, "label": "Bekijk stap 1: Het blok"}}], "opbouw:form:Huisje": [{"t": "Formatie", "x": "We spelen in de opbouw (aanval) met een huisje. Je spreekt af dat één van de hoge spelers in de dobbelsteen diep gaat staan. Die maakt het veld lang. De andere twee gaan op het middenveld spelen.", "anim": null}, {"t": "Positie of persoon", "x": "Je kunt ervoor kiezen om dit positiegebonden te maken. Bijvoorbeeld: de linksvoor gaat middenveld spelen als we de bal hebben. Je kunt er ook persoonlijke afspraken over maken. Bijvoorbeeld: Louisa, als we de bal hebben ga jij diep (hoog) spelen als spits. Loes, jij gaat samen met de midden-midden van de dobbelsteen op het middenveld spelen.", "anim": null}, {"t": "Van dobbelsteen naar huisje (voorbeeld)", "x": "Dit is een voorbeeld van hoe de dobbelsteen 5 verandert in het huisje: 5 gaat diep en maakt het veld lang, 3 en 4 spelen samen op het middenveld en de backs maken het veld breed.", "anim": {"b": "base-opbouw-1", "a": "dobbel-naar-huisje"}}, {"t": "Persoonsgebonden: Sophie is de punt", "x": "Maak je het persoonsgebonden, dan maakt het niet uit waar iemand in de dobbelsteen staat. Bijvoorbeeld: Sophie is als we de bal hebben de punt van het dak. Staat zij in de dobbelsteen op een andere plek dan in het voorbeeld, dan loopt zij toch naar voren. Je eindigt in hetzelfde huisje.", "anim": {"b": "base-opbouw-1", "a": "persoon-punt"}}], "shootout:anim:base-shootout-1:so-werking": [{"t": "Zo werkt de shoot-out", "x": "Let op: de shoot-out komt alleen bij de O10 voor, en soms bij toernooien in andere categorieën.\n\n• Startplek van de nemer: hij begint op de middenlijn en vertrekt zodra de speelbegeleider fluit.\n• Hoeveel tijd hij heeft: er is geen tijdslimiet. In de praktijk heeft hij zo lang als de verdedigers nodig hebben om hem in te halen.\n• Startplek van de verdedigers: op het fluitsignaal staan alle spelers, behalve de keeper en de nemer, in de cirkel van de aanvallende partij. Na de start mogen ze uit die cirkel komen en meedoen. Ze sprinten dus vanaf de andere kant van de zaal achter de nemer aan.\n\nBron: KNHB speelregels zaal (okt 2025)", "anim": {"b": "base-shootout-1", "a": "so-werking"}}, {"t": "Tip voor de aanvaller: uit de lijn", "x": "Loop een klein stukje uit de lijn van de keeper, dus naar rechts (forehand) voordat je schiet. Zo moet de keeper bewegen. Een dummy zorgt hier al voor.", "anim": {"b": "base-shootout-1", "a": "so-aanvaller"}}, {"t": "Tip voor de keeper: kom uit je goal", "x": "De keeper kan het beste uit zijn goal komen en naar de bal toe stappen. Probeer de bal met je voeten te volgen, zodat je altijd tussen de bal en de goal blijft.", "anim": {"b": "base-shootout-1", "a": "so-keeper"}}]};
 const LS_PTS='zh-formaties-punten';
 let ptEditing=false, vBoards=[];
 function getPoints(it){if(!it)return [];const loc=lsGet(LS_PTS)||{};const k=opmKey(it);return JSON.parse(JSON.stringify(loc[k]||BASE_POINTS[k]||[]));}
@@ -1829,11 +1921,13 @@ function renderPoints(){
     const c=document.createElement('div'); c.className='lcard';
     c.innerHTML=`<div class="ltop"><span class="lnum">${lessonIdx+1}</span><span class="lmeta">Stap ${lessonIdx+1} van ${n}</span>
         <span class="ldots">${pts.map((q,i)=>`<button class="ldot${i===lessonIdx?' on':''}${q.anim?' an':''}" data-i="${i}" title="${escapeHtml(q.t||('Stap '+(i+1)))}"></button>`).join('')}</span></div>
+      <div class="lprog"><i style="width:${Math.round((lessonIdx+1)/n*100)}%"></i></div>
       <h3 class="ltitle"></h3><div class="ltext"></div>
       ${p.img&&IMGS[p.img]?`<img class="limg" src="${IMGS[p.img]}" alt="">`:''}
       ${p.goto?`<button class="llink" data-goto="${p.goto.i}">➜ ${escapeHtml(p.goto.label)}</button>`:''}
       ${p.link?`<button class="llink" data-link="1">💡 ${escapeHtml(p.link.label)}</button>`:''}
       ${hasAnim?'<div class="lanim"><span>🎬 De animatie speelt op het veld</span><button class="lreplay">↺ Opnieuw</button></div>':''}
+      <div class="lmore">Veeg omhoog of tik op het streepje voor de hele uitleg</div>
       <div class="lnav"><button class="lprev"${lessonIdx===0?' disabled':''}>◀ Vorige</button><button class="primary lnext">${lessonIdx<n-1?'Volgende ▶':'↺ Naar stap 1'}</button></div>`;
     c.querySelector('.ltitle').textContent=p.t||''; c.querySelector('.ltext').textContent=p.x||'';
     c.querySelectorAll('.ldot').forEach(b=>b.addEventListener('click',()=>goLesson(+b.dataset.i)));
@@ -1842,7 +1936,7 @@ function renderPoints(){
     const gb=c.querySelector('[data-goto]'); if(gb) gb.addEventListener('click',()=>goLesson(+gb.dataset.goto));
     const lb=c.querySelector('[data-link]'); if(lb) lb.addEventListener('click',()=>{const back={cat:vCat,it:vCur,idx:lessonIdx};showCat(p.link.cat);vBack=back;const t=vItems.find(x=>x.cat===p.link.cat&&x.name===p.link.name);if(t)showItem(t);});
     const rp=c.querySelector('.lreplay'); if(rp) rp.addEventListener('click',()=>playLinked(p.anim));
-    list.appendChild(c);
+    list.appendChild(c); $('vPointsBox').scrollTop=0;
     return;
   }
   // bewerken
@@ -1893,8 +1987,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.12';
+const APP_VERSION='2026-12-11.13';
 const CHANGELOG=[
+  {v:'2026-12-11.13',d:'11 dec',t:'Telefoon voelt als een app: bovenbalk met terug en meer-menu, tabbalk onderaan, uitleg als schuifpaneel. Zet de tool op je beginscherm. Keeper eruit: niet bij de O10'},
   {v:'2026-12-11.12',d:'11 dec',t:'Tips and Tricks als menu met alle tips onder elkaar. Teamblok is nu een stilstaand beeld van de dobbelsteen 5 met alle passlijnen dicht'},
   {v:'2026-12-11.10',d:'11 dec',t:'Kom je via de link bij Het blok in Tips and Tricks, dan staat er een knop Terug naar Press'},
   {v:'2026-12-11.9',d:'11 dec',t:'Press: nieuwe stap 1 Het blok (met foto en link naar Tips and Tricks), stap 2 Teamblok met animatie, laatste stap Golvende wedstrijd. Tips and Tricks: Wat is blok zetten ingevuld'},
