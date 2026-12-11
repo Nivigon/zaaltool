@@ -275,6 +275,9 @@
   @media (max-width:700px){
     .wrap{padding:8px}
     body.m-viewer .wrap{grid-template-columns:1fr;padding:8px;gap:10px}
+    body.m-viewer .wrap>*{min-width:0;max-width:100%}
+    #viewer{min-width:0} #viewer>*{min-width:0;max-width:100%}
+    html,body{overflow-x:hidden}
     body.m-viewer #vSide{grid-column:1}
     #modeBar{flex-wrap:wrap;gap:6px;font-size:13px}
     #modeBar #modeWho{display:none}
@@ -891,7 +894,7 @@ function removeSelected(){
 function pt(evt){const p=svg.createSVGPoint();p.x=evt.clientX;p.y=evt.clientY;return p.matrixTransform(gWorld.getScreenCTM().inverse());}
 // teksten in spelers en losse teksten blijven rechtop als het veld gedraaid is
 // sticks blijven verticaal in beeld, ook als het veld op de telefoon rechtop staat
-function stickRot(sa){return (sa||0)+(ROT?-90:0);}
+function stickRot(sa){return (sa||0);} // sticks draaien mee met het veld, net als op de laptop
 // draaien om het midden van de speler; hoe horizontaler, hoe meer de stick naar het midden schuift
 // zodat een liggende stick vanuit de speler naar opzij wijst (niet als streep eronder)
 function stickTf(type,sa){
@@ -1168,9 +1171,13 @@ $('delStep').addEventListener('click',()=>{
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 const clamp01=v=>Math.max(0,Math.min(1,v));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// elke keer als er iets nieuws op het veld komt, stopt een lopende animatie direct
+var animGen=0, playTimer=null;
+function abortAnim(){animGen++; animating=false; clearTimeout(playTimer);}
 function animateTo(target){
   return new Promise(res=>{
     if(target<0||target>=board.steps.length||target===curStep){res();return;}
+    const gen=animGen;
     animating=true; select(null);
     const A=board.steps[curStep].objs, B=board.steps[target].objs;
     const aMap=new Map(A.map(o=>[o.id,o])), bIds=new Set(B.map(o=>o.id));
@@ -1189,6 +1196,7 @@ function animateTo(target){
     const backwards=target<curStep;
     const bmode=ballStickMode();
     function frame(now){
+      if(gen!==animGen){res();return;}
       const p=clamp01((now-t0)/dur), e=ease(p);
       const cur=new Map(); let ballPos=null;
       items.forEach(it=>{
@@ -1218,22 +1226,26 @@ function animateTo(target){
     requestAnimationFrame(frame);
   });
 }
+var playGen=0;
 async function play(){
   if(playing)return;
+  const pg=++playGen, gen=animGen;
+  const alive=()=>playing&&pg===playGen&&gen===animGen;
   playing=true; updatePlayBtns();
-  if(curStep>=board.steps.length-1){goStep(0); await sleep(board.pause*1000);}
-  while(playing){
+  if(curStep>=board.steps.length-1){goStep(0); await sleep(board.pause*1000); if(!alive())return done();}
+  while(alive()){
     if(curStep>=board.steps.length-1){
-      if(board.loop&&board.steps.length>1){await sleep(board.pause*1000+600); if(!playing)break; goStep(0); await sleep(board.pause*1000); continue;}
+      if(board.loop&&board.steps.length>1){await sleep(board.pause*1000+600); if(!alive())break; goStep(0); await sleep(board.pause*1000); continue;}
       break;
     }
     await animateTo(curStep+1);
-    if(!playing)break;
+    if(!alive())break;
     if(curStep<board.steps.length-1) await sleep(board.pause*1000);
   }
-  playing=false; updatePlayBtns();
+  done();
+  function done(){ if(pg===playGen){playing=false; updatePlayBtns();} }
 }
-function stopPlay(){playing=false;updatePlayBtns();}
+function stopPlay(){playing=false;playGen++;updatePlayBtns();}
 function togglePlay(){if(playing)stopPlay();else if(board.steps.length>1)play();}
 function updatePlayBtns(){$('play').textContent=playing?'⏸ Pauze':'▶ Afspelen';$('pPlay').textContent=playing?'⏸':'▶';if(typeof syncFs==='function')syncFs();if(typeof updateViewerCtl==='function'&&MODE==='viewer')updateViewerCtl();}
 $('play').addEventListener('click',togglePlay);
@@ -1675,7 +1687,7 @@ function showCat(k){
 }
 function tempBoard(title){return {id:'_view',title,sub:'',notes:'',view:'full',sticks:true,explain:{},anims:[{id:'v',name:title,steps:[{caption:'',objs:[]}],speed:1.5,pause:0.8}],ai:0};}
 function showView(tb){
-  stopPlay(); board=tb; normalizeAnims(board); curStep=0; selectedId=null;
+  stopPlay(); abortAnim(); board=tb; normalizeAnims(board); curStep=0; selectedId=null;
   $('title').value=board.title||''; $('sub').value=board.sub||''; $('notes').value=board.notes||'';
   drawField(board.view||'full'); fillFormSelects(); setSliders(); render(); updateViewerCtl();
 }
@@ -1819,12 +1831,13 @@ function playLinked(ref){
   const f=findAnim(ref); if(!f) return; fieldIsAnim=true;
   const a=JSON.parse(JSON.stringify(f.board.anims[f.ai]));
   const tb={...tempBoard(a.name||'Animatie'),sub:(vCur?formLabel(vCur.name)+' · ':'')+'animatie',view:f.board.view||'full',sticks:f.board.sticks!==false,explain:JSON.parse(JSON.stringify(f.board.explain||{})),anims:[a],ai:0};
-  showView(tb); if(board.steps.length>1) setTimeout(()=>play(),300);
+  showView(tb); if(board.steps.length>1){const g=animGen; playTimer=setTimeout(()=>{if(g===animGen)play();},300);}
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.2';
+const APP_VERSION='2026-12-11.3';
 const CHANGELOG=[
+  {v:'2026-12-11.3',d:'11 dec',t:'Animaties haperen niet meer bij wisselen van uitlegstap. Sticks op de telefoon staan nu net als op de laptop ten opzichte van het veld'},
   {v:'2026-12-11.2',d:'11 dec',t:'Press: 3 houdt een driehoek met 4 en 5. Nieuwe uitlegstappen 4 (driehoek, met gekleurd vlak) en 5 (balkant en hulpkant), elk met animatie'},
   {v:'2026-12-11.1',d:'11 dec',t:'Uitleg stap voor stap: per stap een kaart met Vorige en Volgende, de animatie speelt vanzelf op het veld. Op de telefoon staat de uitleg direct onder het veld'},
   {v:'2026-11-27.4',d:'27 nov',t:'Alleen de verdedigers (groen) volgen de bal met een platte stick, ook in de press-animatie Schuif mee. Aanvallers houden hun stick rechtop'},
