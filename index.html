@@ -587,6 +587,12 @@
   .qwrong{list-style:none;padding:0;margin:0;text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
   .qwrong li{background:#fff4f4;border:1px solid #f4c7c7;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
   .qwrong b{color:#1d6b34}
+  .qprog{width:100%;background:#f4f9f6;border:1px solid #cfe5d7;border-radius:12px;padding:12px 14px;text-align:left}
+  .qprog p{margin:8px 0 0;font-size:14px;line-height:1.45;color:#33404d}
+  .qprogtop{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+  .qprogtop span{color:#5a6b62}
+  .qprogbar{height:10px;background:#e1e8e4;border-radius:6px;overflow:hidden;margin-top:6px}
+  .qprogbar i{display:block;height:100%;background:linear-gradient(90deg,#2fa84f,#0b7a3e);border-radius:6px}
   .qwrong small{color:#4a5560;font-size:13px;line-height:1.4}
   .qright{background:#fff;border:2px solid #2e9e57;border-radius:10px;padding:8px 10px;color:#1d2a24}
   .qright b{color:#1d6b34;font-size:17px}
@@ -2421,8 +2427,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.62';
+const APP_VERSION='2026-12-11.63';
 const CHANGELOG=[
+  {v:'2026-12-11.63',d:'12 dec',t:'Quiz: voortgangsbalk Jouw zaalkennis op het eindscherm, met hoeveel vragen je nog niet goed hebt gehad'},
   {v:'2026-12-11.62',d:'12 dec',t:'Quiz: vragen die je goed had komen minder vaak terug (onthouden op je eigen apparaat). Eindpositie-sleepvraag eerst in de tester'},
   {v:'2026-12-11.61',d:'11 dec',t:'Quiz: 6 nieuwe vragen met nieuwe vraagsoorten (slepen, woorden invullen, tikken op het veld, volgorde), nu 30 vragen'},
   {v:'2026-12-11.60',d:'11 dec',t:'Quiz: bij een fout antwoord staat het goede antwoord dikgedrukt in een eigen vak, met de uitleg eronder'},
@@ -2845,7 +2852,7 @@ function quizAnswer(good,btn,typed,timeout){
   if(QZ.locked) return; QZ.locked=true; clearInterval(QZ.timer);
   const q=QZ.list[QZ.i], ov=$('quiz');
   if(good) QZ.score++;
-  try{ const sn=JSON.parse(localStorage.getItem('zh-qgood')||'{}'); sn[q.id]=good?(sn[q.id]||0)+1:0; localStorage.setItem('zh-qgood',JSON.stringify(sn)); }catch(e){}
+  try{ const sn=JSON.parse(localStorage.getItem('zh-qgood')||'{}'); sn[q.id]=good?(sn[q.id]||0)+1:0; localStorage.setItem('zh-qgood',JSON.stringify(sn)); if(good){ const ev=JSON.parse(localStorage.getItem('zh-qever')||'{}'); ev[q.id]=1; localStorage.setItem('zh-qever',JSON.stringify(ev)); } }catch(e){}
   const {short,rest}=quizRight(q), right=short+(rest?'. '+rest:'');
   QZ.res.push({q:q.q,good,right,short,rest});
   try{logQuiz(q.id+': '+q.q.slice(0,60),good);}catch(e){}
@@ -2863,13 +2870,17 @@ function quizEnd(){
   const msg=sc>=9?'Topper! Jij kent de zaal door en door.':sc>=7?'Heel goed! Je weet al veel.':sc>=5?'Goed bezig, er valt nog wat te leren.':'Blijf oefenen, kijk nog eens bij Zaalhockey voor mij.';
   try{ZT.log('quiz klaar',sc+' van '+n,QZ.mode);}catch(e){}
   const push=QZ.mode==='makkelijk'&&sc>=8;
+  let ev={}; try{ev=JSON.parse(localStorage.getItem('zh-qever')||'{}');}catch(e){}
+  const all=QUIZ.filter(q=>!q.draft), known=all.filter(q=>ev[q.id]).length, todo=all.length-known, pct=Math.round(known/all.length*100);
+  const prog=`<div class="qprog"><div class="qprogtop"><b>Jouw zaalkennis</b><span>${known} van ${all.length} vragen</span></div><div class="qprogbar"><i style="width:${pct}%"></i></div>
+    <p>${todo===0?'🏆 Je hebt alle vragen minstens één keer goed beantwoord. Echte zaalkenner! Speel op moeilijk om het vast te houden.':sc>=8?`Mooie score! Maar er wachten nog <b>${todo} vragen</b> die je nog nooit goed hebt gehad. Speel nog een ronde, je krijgt vooral vragen die je nog niet kent.`:`Nog <b>${todo} vragen</b> te gaan. Speel nog een ronde: vragen die je al goed had komen minder vaak terug.`}</p></div>`;
   const trots=(sc/n*10)>=7; const gijsImg=trots?'gijs.webp':'gijs-aanmoedigen.webp'; const gijsAlt=trots?'Gijs Venema met duim omhoog':'Gijs Venema wijst je aan en moedigt je aan';
   const gijs=trots?'Gijs Venema is trots op je!':'Gijs Venema moedigt je aan: ga vooral nog even door!';
   ov.innerHTML=`<div class="qwrap"><div class="qtop"><b>Quiz</b><span>Klaar!</span><button class="qx" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="qcard qend"><div class="qscore"><span>${sc}</span>/ ${n}</div><p class="qmsg">${msg}</p><div class="qgijsbox"><img src="${gijsImg}" alt="${gijsAlt}" class="qgijsimg"><p class="qgijs">${gijs}</p></div>
     ${QZ.res.some(r=>!r.good)?'<h3>Dit ging nog niet goed</h3><ul class="qwrong"></ul>':'<p><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 21h8M10 17h4v4"/></svg> Alles goed!</p>'}
     ${push?'<div class="qpush"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-6 4 4 7-8M15 7h6v6"/></svg> Sterk gedaan op makkelijk! Durf jij het nu op moeilijk, met maar 15 seconden per vraag?<button class="primary" id="qHard">Probeer moeilijk</button></div>':''}
-    <p class="qinfo">🔀 Nog een keer? Je krijgt dan 10 nieuwe, willekeurige vragen uit de ${QUIZ.filter(q=>!q.draft).length}.</p>
+    ${prog}
     <div class="qbtns"><button class="${push?'':'primary'}" id="qAgain"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg> Opnieuw</button><button id="qBack">Terug naar het menu</button></div></div></div>`;
   const ul=ov.querySelector('.qwrong'); if(ul) QZ.res.filter(r=>!r.good).forEach(r=>{const li=document.createElement('li'); li.innerHTML='<span></span><div class="qwr">Goed antwoord: <b></b></div>'+(r.rest?'<small></small>':''); li.querySelector('span').textContent=r.q; li.querySelector('b').textContent=r.short; if(r.rest) li.querySelector('small').textContent=r.rest; ul.appendChild(li);});
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
