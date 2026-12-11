@@ -1876,7 +1876,7 @@ const TIPS=[
     {t:'Variatie: blok maken en bal afpakken',x:'In plaats van elkaar in te passen, maken de spelers bij de dreierlauf een blok en pakken ze de bal van elkaar af. De ontvangende speler komt naar de aanvallende speler toe gerend en stopt de bal met een blok. Daarna gaat hij zelf met de bal naar de volgende.',mini:'blok'}]},
   {name:'Passen van de bal',text:'steps',steps:[
     {t:'Alleen pushen',x:'Je mag de bal in de zaal niet slaan of flatsen. Je mag alleen pushen.'},
-    {t:'Wanneer is het een push?',x:'Het is een push wanneer de stick meer dan 50 cm voorzwaai heeft voordat hij de bal raakt. Soms is hier verwarring over en denkt men dat het 30 cm is.'},
+    {t:'Wanneer is het een push?',x:'Het is een push zolang de voorzwaai van de stick binnen 50 cm blijft voordat hij de bal raakt. Is de voorzwaai groter, dan is het geen push meer. Soms is hier verwarring over en denkt men dat het 30 cm is.'},
     {t:'Er zijn meerdere manieren van pushen',x:'Dit betekent niet dat je altijd maar op één manier pusht. De stick tegen de bal aan zetten en duwen is lastiger voor verdedigers om op te reageren. Pushen met een kleine voorzwaai en nazwaai geeft een hardere bal. Ook dat is belangrijk.'},
     {t:'De backhand push',x:'De bal spelen met een backhand push kan erg waardevol zijn in de zaal. Sommige coaches of trainers verbieden dit nog weleens. AMHC stimuleert creativiteit, en zeker in de zaal of bij een schot op goal is een backhand push een belangrijk wapen. Hoewel het moeilijker is, is het belangrijk om het gebruik ervan te stimuleren.'}]},
   {name:'Opstelling (wie speelt waar)',text:'steps',steps:[
@@ -2396,8 +2396,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.50';
+const APP_VERSION='2026-12-11.51';
 const CHANGELOG=[
+  {v:'2026-12-11.51',d:'11 dec',t:'Passen van de bal: een push is binnen 50 cm voorzwaai'},
   {v:'2026-12-11.50',d:'11 dec',t:'Feedback: je kunt vrijwillig je naam invullen als we contact met je mogen opnemen'},
   {v:'2026-12-11.49',d:'11 dec',t:'Nieuwe look in clubkleuren groen en wit, nieuwe lettertypes en strakke iconen in plaats van emoji\'s'},
   {v:'2026-12-11.48',d:'11 dec',t:'Quiz: shoot-out vragen melden dat het alleen bij de O10 is; corner: extra uitleg korte aangeefafstand voor tijdwinst'},
@@ -2642,7 +2643,7 @@ const QUIZ=[
  {id:20,type:'mc',q:'Het spel gaat snel op en neer. De bal gaat uit en de tegenstander krijgt de bal. Wat doe je?',opts:['Snel terug naar je formatie','Blijven staan waar je staat','Iedereen vooruit naar de goal van de tegenstander'],a:0,ans:'Snel terug naar je formatie (de dobbelsteen 5)'},
  {id:25,type:'mc',q:'Het spel gaat snel op en neer. De bal gaat uit en jij mag de bal nemen. Wat doe je?',opts:['Rustig je structuur neerzetten: het huisje','Snel de bal inspelen voor een counter','Iedereen vooruit naar de goal van de tegenstander'],a:[0,1],ans:'Allebei goed! Snel inspelen voor een counter is wel echt een gevorderde coachbeslissing. Met een beginnersploeg is eerst de structuur neerzetten belangrijker.'},
  {id:22,type:'mc',q:'Mag je in de zaal de bal slaan of flatsen?',opts:['Ja','Nee'],a:1,ans:'Nee, in de zaal mag je alleen pushen'},
- {id:23,type:'mc',q:'Hoeveel voorzwaai hoort bij de regel voor de push in de zaal?',opts:['30 cm','50 cm','1 meter'],a:1,ans:'50 cm (niet 30 cm, daar is vaak verwarring over)'},
+ {id:23,type:'mc',q:'Tot hoeveel voorzwaai is het nog een push in de zaal?',opts:['30 cm','50 cm','1 meter'],a:1,ans:'Binnen 50 cm voorzwaai is het een push (niet 30 cm, daar is vaak verwarring over)'},
  {id:24,type:'mc',q:'Mag je in de zaal een backhand push gebruiken?',opts:['Ja, AMHC stimuleert dit, zeker bij een schot op goal','Nee, dat is niet toegestaan','Alleen de keeper mag dat'],a:0},
  {id:21,type:'mc',q:'Wie is dit?',img:'nando',opts:['Pieter','Mango','Danny Cassiem','Nando'],a:[1,3],ans:'Nando! Ook bekend als Mango, Nacho en Armango von Lunterkauzen'}];
 const QZ={list:[],i:0,score:0,res:[],timer:null,left:15,locked:false,secs:15,mode:'moeilijk'};
