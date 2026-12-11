@@ -488,6 +488,41 @@
   #fbModal .fbrow button{padding:10px 16px;font-size:15px}
   #fbModal .fberr{color:#a32d2d;font-size:13px;min-height:16px}
   @media (max-width:700px){ body.m-viewer.role-coach #fbBtn{display:none} #fbBtn{top:8px;right:8px;padding:6px 10px;font-size:13px} body.m-viewer #modeBar{padding-right:0} }
+
+  #tabBar button.dk{display:none}
+  @media (min-width:701px){
+    body.m-viewer.role-coach #appBar{display:flex;position:fixed;top:0;left:0;right:0;z-index:40;align-items:center;gap:8px;height:56px;padding:0 150px 0 8px;background:#fff;border-bottom:1px solid #e3e7ec}
+    body.m-viewer.role-coach #appBar>button{width:44px;height:44px;border:none;background:none;font-size:22px;border-radius:10px;cursor:pointer}
+    body.m-viewer.role-coach #appBar>button:hover{background:#f0f3f6}
+    body.m-viewer.role-coach #appBar b{font-size:19px;flex:1}
+    body.m-viewer.role-coach #abMenu{position:absolute;right:150px;top:52px;background:#fff;border:1px solid #dfe4ea;border-radius:12px;box-shadow:0 10px 30px #0002;display:none;padding:6px;flex-direction:column;min-width:220px}
+    body.m-viewer.role-coach #abMenu.open{display:flex}
+    body.m-viewer.role-coach #tabBar button.on, body.m-viewer.role-coach #tabBar button:focus{outline:none !important;border:none !important}
+    body.m-viewer.role-coach #abMenu button{text-align:left;padding:11px 12px;border:none;background:none;font-size:15px;border-radius:8px;cursor:pointer}
+    body.m-viewer.role-coach #abMenu button:hover{background:#f0f3f6}
+    body.m-viewer.role-coach #fbBtn{top:10px}
+    body.m-viewer.role-coach #tabBar{display:flex;flex-direction:column;position:fixed;left:0;top:56px;bottom:0;width:96px;z-index:39;background:#fff;border-right:1px solid #e3e7ec;padding:10px 6px;gap:4px}
+    body.m-viewer.role-coach #tabBar button{border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:#5b6775;padding:10px 2px;border-radius:12px;cursor:pointer}
+    body.m-viewer.role-coach #tabBar button span{font-size:24px;filter:grayscale(1);opacity:.65}
+    body.m-viewer.role-coach #tabBar button:hover{background:#f0f3f6}
+    body.m-viewer.role-coach #tabBar button.on{background:#e8f2fa;color:var(--accent);font-weight:700}
+    body.m-viewer.role-coach #tabBar button.on span{filter:none;opacity:1}
+    body.m-viewer.role-coach #tabBar button.dk{display:flex}
+    body.m-viewer.role-coach #tabBar button[data-cat=meer]{display:none}
+    body.m-viewer.role-coach .wrap{padding:72px 16px 24px 112px;grid-template-columns:minmax(0,1fr) 400px;max-width:1600px}
+    body.m-viewer.role-coach #modeBar, body.m-viewer.role-coach .cathead, body.m-viewer.role-coach #upWrap, body.m-viewer.role-coach #dzBtn{display:none !important}
+    body.m-viewer.role-coach #vCatList{padding:6px 8px;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+    body.m-viewer.role-coach #vCatList .vitem{flex:0 0 auto;font-size:13px;padding:5px 11px}
+    body.m-viewer.role-coach .sheet{padding:12px 14px}
+    body.m-viewer.role-coach .sheetHead .logo{display:none}
+    body.m-viewer.role-coach .sheetHead .title{font-size:20px}
+    body.m-viewer.role-coach .sheetHead .sub{font-size:13px;margin:0}
+    body.m-viewer.role-coach #explain, body.m-viewer.role-coach .legend, body.m-viewer.role-coach #vPresent{display:none !important}
+    body.m-viewer.role-coach:not(.tipmode):not(.catmode) svg#svg{max-height:calc(100vh - 290px);width:auto;max-width:100%;margin:0 auto}
+    body.m-viewer.role-coach #vSide{position:sticky;top:72px}
+    body.m-viewer.role-coach #vPointsBox{max-height:calc(100vh - 100px);overflow:auto}
+    body.m-viewer.role-coach .catmenu{max-width:760px}
+  }
 </style>
 </head>
 <body class="m-start">
@@ -536,7 +571,7 @@
 <div id="appChrome">
 <div id="appBar"><button id="abBack" aria-label="Terug">←</button><b id="abTitle">Zaalhockey voor mij</b><button id="abMore" aria-label="Meer">⋯</button>
   <div id="abMenu"><button data-a="settings">⚙ Instellingen</button><button data-a="menu">🏠 Hoofdmenu</button><button data-a="updates">🆕 Laatste updates</button><button data-a="install">📲 Zet op beginscherm</button><button data-a="feedback">💬 Feedback geven</button></div></div>
-<nav id="tabBar"><button data-cat="verdediging"><span>🛡️</span>Press</button><button data-cat="opbouw"><span>🏗️</span>Opbouw</button><button data-cat="omschakelen"><span>🔄</span>Omschakelen</button><button data-cat="strafcorner"><span>🎯</span>Corner</button><button data-cat="meer"><span>⋯</span>Meer</button></nav>
+<nav id="tabBar"><button data-cat="verdediging"><span>🛡️</span>Press</button><button data-cat="opbouw"><span>🏗️</span>Opbouw</button><button data-cat="omschakelen"><span>🔄</span>Omschakelen</button><button data-cat="strafcorner"><span>🎯</span>Corner</button><button data-cat="shootout" class="dk"><span>🥅</span>Shoot-out</button><button data-cat="tips" class="dk"><span>💡</span>Tips</button><button data-cat="meer"><span>⋯</span>Meer</button></nav>
 <div id="moreSheet"><button data-cat="shootout">🥅 Shoot-out</button><button data-cat="tips">💡 Tips and Tricks</button></div>
 <div id="installTip"><div class="itbox"><b>Zet de zaaltool op je beginscherm</b><p><b>iPhone (Safari):</b> tik onderaan op het deel-icoon (vierkant met pijl omhoog) en kies <b>Zet op beginscherm</b>.</p><p><b>Android (Chrome):</b> tik rechtsboven op ⋮ en kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.</p><p>Daarna opent de tool schermvullend, als een app.</p><button id="itClose" class="primary">Begrepen</button></div></div>
 </div>
@@ -2221,8 +2256,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.26';
+const APP_VERSION='2026-12-11.27';
 const CHANGELOG=[
+  {v:'2026-12-11.27',d:'11 dec',t:'Laptop strakker: bovenbalk, categorieën in een zijbalk links, groter veld en uitleg die meescrollt'},
   {v:'2026-12-11.26',d:'11 dec',t:'Feedbackknop rechtsboven, melding over anoniem gebruik op het startscherm en anoniem bijhouden welke onderdelen gebruikt worden'},
   {v:'2026-12-11.25',d:'11 dec',t:'Designer modus achter een wachtwoord'},
   {v:'2026-12-11.24',d:'11 dec',t:'Opbouw stap 6: de verdediger past zijn hoek aan naar buiten (richting zijlijn) in plaats van de as in'},
