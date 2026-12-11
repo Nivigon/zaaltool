@@ -1689,6 +1689,9 @@ const TIPS=[
   {name:'Wissels',text:''},
   {name:'Wat te doen onder druk',text:''},
   {name:'Wat is blok zetten',text:''},
+  {name:'Opstelling (wie speelt waar)',text:'steps',steps:[
+    {t:'Laat spelers hun voorkeur kiezen',x:'Je kunt ervoor kiezen om spelers naar hun eigen voorkeur te vragen. Dat geeft zelfvertrouwen en jij leert de speler beter kennen. Bij de O12 en jonger willen we bij AMHC dat iedere speler in ieder geval 2 posities gehad heeft in het zaalseizoen. Meer kan en mag, maar is geen noodzaak: het zaalseizoen is immers kort.'},
+    {t:'Opstelling op kwaliteit: sterk achterin',x:'Maak je de opstelling op basis van kwaliteiten, dan is het een aanrader om de wat sterkere spelers achterin neer te zetten. In de zaal zijn dit spelbepalende posities. Door de kleinere aantallen is balverlies in de opbouw al gauw een doelpunt tegen. Met sterke spelers achterin komt de ploeg vaak meer aan spel toe.'}]},
 ];
 // shoot-out (O10): teksten als kaart
 const SHOOT_TIPS=[];
@@ -1802,7 +1805,7 @@ async function enterViewer(){
   }
 }
 var vCat=null, vBack=null;
-const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Bal afgepakt of bal verloren: snel schakelen'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','Regels en tips voor aanvaller en keeper'],tips:['💡','Wissels, onder druk, blok zetten']};
+const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Bal afgepakt of bal verloren: snel schakelen'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','Regels en tips voor aanvaller en keeper'],tips:['💡','Wissels, onder druk, blok zetten, opstelling']};
 function showCatMenu(){
   stopPlay(); vCat=null; vBack=null; document.body.classList.remove('tipsmenu'); document.body.classList.add('catmode'); document.body.classList.remove('tipmode');
   const m=$('vCatMenu'); m.innerHTML='';
@@ -2090,8 +2093,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.20';
+const APP_VERSION='2026-12-11.21';
 const CHANGELOG=[
+  {v:'2026-12-11.21',d:'11 dec',t:'Tips and Tricks: nieuw onderwerp Opstelling (wie speelt waar)'},
   {v:'2026-12-11.20',d:'11 dec',t:'Omschakelen verdedigend: druk op de bal en naar je huis rennen, met animaties'},
   {v:'2026-12-11.19',d:'11 dec',t:'Omschakelen: keuze aanvallend of verdedigend. Aanvallend: naar rechts! en de verhuizer, met animaties'},
   {v:'2026-12-11.18',d:'11 dec',t:'Strafcorner aanvallend: aangeven vanaf deze kant, schutter tegenover de aangever (jong) en andere schutters met grotere hoek (ouder), met animaties'},
