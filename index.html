@@ -270,6 +270,7 @@
   .tcmp figure.no figcaption{color:#a32d2d}
   .tcmp img{display:block;width:100%;border-radius:0}
   .ttag.info{background:#fff4d6;color:#7a5a00}
+  .minisvg{width:100%;max-width:640px;display:block;border-radius:12px}
   .wsvg{width:100%;max-width:520px;display:block;background:#fff;border:1px solid #e3e7ec;border-radius:12px;padding:6px}
   .wbar{max-width:520px;font-size:14px;font-weight:600;color:#33404d}
   .wbar div{height:10px;background:#e8edf2;border-radius:5px;overflow:hidden;margin-top:4px}
@@ -1785,6 +1786,10 @@ const TIPS=[
     {t:'11 spelers en een keeper',ic:'11',sub:'Afgeraden: rooster iemand uit',x:'Dit wordt afgeraden. Het wisselen is onhandig en de speeltijd beïnvloedt het spelplezier. Ga als staf in overleg en rooster iedereen 1 keer uit, zodat een teamwissel met 10 spelers en een keeper mogelijk blijft.',vis:11,warn:true}]},
   {name:'Wat te doen onder druk',text:''},
   {name:'Wat is blok zetten',text:''},
+  {name:'Inspelen',text:'steps',steps:[
+    {t:'Weinig tijd om in te spelen',x:'Je hebt soms weinig tijd om in te spelen, en een warming-up is in sommige zalen ook lastig. Daarom stellen we het volgende voor.'},
+    {t:'Dreierlauf en de keeper inspelen',x:'Instrueer de spelers om samen een dreierlauf te doen: de speler met de bal speelt een teamgenoot aan en loopt achter hem langs, waarna de ontvanger naar het midden gaat en de volgende aanspeelt. Zo ben je veel in beweging en heb je veel balcontacten. Dit doe je buiten de cirkel, van balk naar balk. Het kan met 3 of met 4 spelers. Eén speler speelt in de cirkel de keeper in.',mini:'dreier'},
+    {t:'Variatie: blok maken en bal afpakken',x:'In plaats van elkaar in te passen, maken de spelers bij de dreierlauf een blok en pakken ze de bal van elkaar af. De ontvangende speler komt naar de aanvallende speler toe gerend en stopt de bal met een blok. Daarna gaat hij zelf met de bal naar de volgende.',mini:'blok'}]},
   {name:'Opstelling (wie speelt waar)',text:'steps',steps:[
     {t:'Laat spelers hun voorkeur kiezen',x:'Je kunt ervoor kiezen om spelers naar hun eigen voorkeur te vragen. Dat geeft zelfvertrouwen en jij leert de speler beter kennen. Bij de O12 en jonger willen we bij AMHC dat iedere speler in ieder geval 2 posities gehad heeft in het zaalseizoen. Meer kan en mag, maar is geen noodzaak: het zaalseizoen is immers kort.'},
     {t:'Opstelling op kwaliteit: sterk achterin',x:'Maak je de opstelling op basis van kwaliteiten, dan is het een aanrader om de wat sterkere spelers achterin neer te zetten. In de zaal zijn dit spelbepalende posities. Door de kleinere aantallen is balverlies in de opbouw al gauw een doelpunt tegen. Met sterke spelers achterin komt de ploeg vaak meer aan spel toe.'}]},
@@ -1916,7 +1921,7 @@ async function enterViewer(){
   }
 }
 var vCat=null, vBack=null;
-const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Bal afgepakt of bal verloren: snel schakelen'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','Regels en tips voor aanvaller en keeper'],tips:['💡','Wissels, onder druk, blok zetten, opstelling']};
+const CAT_INFO={opbouw:['🏗️','Aanvallen opzetten: opstellingen en patronen'],omschakelen:['🔄','Bal afgepakt of bal verloren: snel schakelen'],verdediging:['🛡️','Druk zetten en de bal afpakken'],strafcorner:['🎯','Aanvallende en verdedigende corners'],shootout:['🥅','Regels en tips voor aanvaller en keeper'],tips:['💡','Wissels, inspelen, blok zetten, opstelling']};
 function showCatMenu(){
   stopPlay(); vCat=null; vBack=null; document.body.classList.remove('tipsmenu'); document.body.classList.add('catmode'); document.body.classList.remove('tipmode');
   const m=$('vCatMenu'); m.innerHTML='';
@@ -1978,6 +1983,35 @@ function showCat(k,sub){
   if(!sub) showCatNote(k);
 }
 var tipStepIdx=0;
+const MINI={dreier:[{"o": {"A": [470, 70, "#2fa84f", "A"], "B": [550, 70, "#2fa84f", "B"], "C": [630, 70, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [568, 78, "ball"], "b2": [878, 246, "ball"]}, "dur": 1.0, "pass": [[550, 70, 470, 150]], "t": "B speelt A aan"}, {"o": {"A": [480, 150, "#2fa84f", "A"], "B": [425, 135, "#2fa84f", "B"], "C": [630, 150, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [498, 158, "ball"], "b2": [1004, 292, "ball"]}, "dur": 1.0, "pass": [[860, 240, 1004, 292]], "t": "B loopt achter A langs", "run": [[550, 80, 425, 135]]}, {"o": {"A": [550, 235, "#2fa84f", "A"], "B": [470, 235, "#2fa84f", "B"], "C": [630, 235, "#2fa84f", "C"], "D": [850, 340, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [568, 243, "ball"], "b2": [868, 346, "ball"]}, "dur": 1.0, "t": "A gaat naar het midden"}, {"o": {"A": [700, 305, "#2fa84f", "A"], "B": [470, 320, "#2fa84f", "B"], "C": [630, 320, "#2fa84f", "C"], "D": [850, 340, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [648, 328, "ball"], "b2": [1004, 292, "ball"]}, "dur": 1.0, "pass": [[550, 235, 630, 320], [850, 340, 1004, 292]], "t": "A speelt C aan en loopt achter C langs", "run": [[550, 245, 700, 305]]}, {"o": {"A": [630, 405, "#2fa84f", "A"], "B": [470, 405, "#2fa84f", "B"], "C": [550, 405, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [568, 413, "ball"], "b2": [878, 246, "ball"]}, "dur": 1.0, "t": "C gaat naar het midden"}, {"o": {"A": [630, 490, "#2fa84f", "A"], "B": [470, 490, "#2fa84f", "B"], "C": [400, 475, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [488, 498, "ball"], "b2": [1004, 292, "ball"]}, "dur": 1.0, "pass": [[550, 405, 470, 490], [860, 240, 1004, 292]], "t": "C speelt B aan en loopt achter B langs", "run": [[550, 415, 400, 475]]}],blok:[{"o": {"A": [550, 80, "#2fa84f", "A"], "B": [550, 300, "#2fa84f", "B"], "C": [550, 520, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [568, 88, "ball"], "b2": [878, 246, "ball"]}, "dur": 1.0, "t": "A dribbelt naar B"}, {"o": {"A": [550, 165, "#2fa84f", "A"], "B": [550, 240, "#2fa84f", "B"], "C": [550, 520, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [562, 190, "ball"], "b2": [1004, 292, "ball"]}, "dur": 1.0, "t": "B komt naar A toe gerend", "run": [[550, 290, 550, 250]]}, {"o": {"A": [550, 165, "#2fa84f", "A"], "B": [550, 215, "#2fa84f", "B"], "C": [550, 520, "#2fa84f", "C"], "D": [850, 340, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [550, 196, "ball"], "b2": [868, 346, "ball"]}, "dur": 1.0, "t": "B stopt de bal met een blok", "sticks": [[516, 198, 584, 198]]}, {"o": {"A": [550, 80, "#2fa84f", "A"], "B": [550, 370, "#2fa84f", "B"], "C": [550, 440, "#2fa84f", "C"], "D": [850, 340, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [562, 395, "ball"], "b2": [1004, 292, "ball"]}, "dur": 1.0, "t": "B dribbelt door naar C, C komt eraan"}, {"o": {"A": [550, 80, "#2fa84f", "A"], "B": [550, 370, "#2fa84f", "B"], "C": [550, 405, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [550, 388, "ball"], "b2": [878, 246, "ball"]}, "dur": 1.0, "t": "C stopt de bal met een blok", "sticks": [[516, 390, 584, 390]]}, {"o": {"A": [550, 140, "#2fa84f", "A"], "B": [550, 520, "#2fa84f", "B"], "C": [550, 255, "#2fa84f", "C"], "D": [860, 240, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [562, 240, "ball"], "b2": [1004, 292, "ball"]}, "dur": 1.0, "t": "C dribbelt naar A, A komt eraan", "run": [[550, 90, 550, 135]]}, {"o": {"A": [550, 205, "#2fa84f", "A"], "B": [550, 520, "#2fa84f", "B"], "C": [550, 255, "#2fa84f", "C"], "D": [850, 340, "#2fa84f", "D"], "K": [1022, 290, "#8e3fb0", "K"], "b1": [550, 224, "ball"], "b2": [868, 346, "ball"]}, "dur": 1.0, "t": "A stopt de bal met een blok", "sticks": [[516, 222, 584, 222]]}]};
+var miniRun=0;
+function miniField(){return `<rect x="0" y="0" width="1100" height="580" rx="18" fill="#17598a"/><rect x="50" y="40" width="1000" height="500" fill="#1b6a9c" stroke="#fff" stroke-width="3"/><line x1="550" y1="40" x2="550" y2="540" stroke="#fff" stroke-width="3"/>
+  <path d="M50 65 A225 225 0 0 1 50 515" fill="none" stroke="#fff" stroke-width="3"/><path d="M1050 65 A225 225 0 0 0 1050 515" fill="none" stroke="#fff" stroke-width="3"/>
+  <rect x="28" y="255" width="22" height="70" fill="none" stroke="#fff" stroke-width="3"/><rect x="1050" y="255" width="22" height="70" fill="none" stroke="#fff" stroke-width="3"/>
+  <rect x="60" y="33" width="980" height="7" fill="#fff" opacity=".5"/><rect x="60" y="540" width="980" height="7" fill="#fff" opacity=".5"/>`;}
+function miniAnim(host,key){
+  const F=MINI[key]; if(!F) return; const run=++miniRun;
+  host.innerHTML=`<svg class="minisvg" viewBox="0 0 1100 580">${miniField()}<g class="mlines"></g><g class="mtok"></g><text class="mcap" x="550" y="575" text-anchor="middle" fill="#fff" font-size="26" font-weight="700"></text></svg>`;
+  const svg=host.querySelector('svg'), gl=svg.querySelector('.mlines'), gt=svg.querySelector('.mtok'), cap=svg.querySelector('.mcap');
+  const NS='http://www.w3.org/2000/svg'; const els={};
+  Object.keys(F[0].o).forEach(id=>{const v=F[0].o[id]; const g=document.createElementNS(NS,'g'); if(v[2]==='ball'){g.innerHTML='<circle r="9" fill="#fff" stroke="#333" stroke-width="2"/>';} else {g.innerHTML=`<circle r="22" fill="${v[2]}" stroke="#fff" stroke-width="3"/><text y="8" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">${v[3]}</text>`;} gt.appendChild(g); els[id]=g;});
+  let i=0, t0=performance.now();
+  const slow=()=>(typeof SLOW!=='undefined'?SLOW:1);
+  function drawLines(f){ let h=''; (f.pass||[]).forEach(p=>h+=`<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="#ffe14d" stroke-width="5" stroke-dasharray="14 10"/>`);
+    (f.run||[]).forEach(p=>h+=`<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="#fff" stroke-width="5" opacity=".8"/>`);
+    (f.sticks||[]).forEach(p=>h+=`<line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="#fff" stroke-width="12" stroke-linecap="round"/><line x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="#111" stroke-width="7" stroke-linecap="round"/>`);
+    gl.innerHTML=h; cap.textContent=f.t||''; }
+  drawLines(F[0]);
+  function tick(now){ if(run!==miniRun||!document.body.contains(svg)) return;
+    const a=F[i], b=F[(i+1)%F.length], dur=(a.dur||1)*1300*slow(), hold=650*slow();
+    let p=(now-t0-hold)/dur; if(p<0)p=0;
+    const e=p>=1?1:(p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);
+    Object.keys(els).forEach(id=>{const A=a.o[id],B=b.o[id]; const x=A[0]+(B[0]-A[0])*e, y=A[1]+(B[1]-A[1])*e; els[id].setAttribute('transform',`translate(${x.toFixed(1)},${y.toFixed(1)})`);});
+    if(p>=1){ i=(i+1)%F.length; t0=now; drawLines(F[i]); }
+    requestAnimationFrame(tick); }
+  requestAnimationFrame(tick);
+}
+
 const BLOK_ANIM=`<svg class="banim" viewBox="0 0 360 210" role="img" aria-label="Animatie: aanvaller speelt binnen 3 meter door het blok">
   <rect x="0" y="0" width="360" height="210" rx="12" fill="#1b6a9c"/>
   <line x1="300" y1="10" x2="300" y2="200" stroke="#fff" stroke-width="2" opacity=".5"/>
@@ -2034,11 +2068,12 @@ function renderTipSteps(tt){
   }
   const n=tt.steps.length, i=tipStepIdx, p=tt.steps[i];
   const tag=p.warn?'<span class="ttag bad">⚠ Afgeraden</span>':p.bad?'<span class="ttag bad">✗ Verkeerd</span>':p.good?'<span class="ttag good">✓ Goed</span>':p.info?'<span class="ttag info">ℹ Let op</span>':'';
-  const extra=(p.vis?wisselSvg(p.vis):'')+(p.anim==='blokregel'?BLOK_ANIM:'')+(p.check?'<ul class="tcheck">'+p.check.map(c=>'<li>'+escapeHtml(c)+'</li>').join('')+'</ul>':'')
+  const extra=(p.mini?'<div class="minihost"></div>':'')+(p.vis?wisselSvg(p.vis):'')+(p.anim==='blokregel'?BLOK_ANIM:'')+(p.check?'<ul class="tcheck">'+p.check.map(c=>'<li>'+escapeHtml(c)+'</li>').join('')+'</ul>':'')
     +(p.compare?'<div class="tcmp">'+p.compare.map(c=>`<figure class="${c.ok?'':'no'}"><img src="${IMGS[c.img]}" alt=""><figcaption>${c.ok?'✓':'✗'} ${escapeHtml(c.t)}</figcaption></figure>`).join('')+'</div>':'');
   $('tipBody').innerHTML=`<div class="tstep"><div class="tmeta">Stap ${i+1} van ${n}</div><div class="lprog tp"><i style="width:${Math.round((i+1)/n*100)}%"></i></div>
     ${tag}<h3></h3><p class="tx"></p>${p.img&&IMGS[p.img]?`<img src="${IMGS[p.img]}" alt="">`:''}${extra}
     <div class="lnav"><button class="tprev"${i===0?' disabled':''}>◀ Vorige</button><button class="primary tnext">${i<n-1?'Volgende ▶':'↺ Naar stap 1'}</button></div></div>`;
+  if(p.mini){const mh=$('tipBody').querySelector('.minihost'); if(mh) miniAnim(mh,p.mini);}
   if(tt.menu){const mb=document.createElement('button');mb.className='tipback';mb.textContent='← Alle opties';mb.addEventListener('click',()=>{tipStepIdx=-1;renderTipSteps(tt);});$('tipBody').prepend(mb);}
   $('tipBody').querySelector('h3').textContent=p.t; $('tipBody').querySelector('.tx').textContent=p.x;
   $('tipBody').querySelector('.tprev').addEventListener('click',()=>{tipStepIdx=Math.max(0,i-1);renderTipSteps(tt);});
@@ -2264,8 +2299,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.28';
+const APP_VERSION='2026-12-11.29';
 const CHANGELOG=[
+  {v:'2026-12-11.29',d:'11 dec',t:'Tips and Tricks: Inspelen, met animatie van de dreierlauf, de keeper inspelen en de variatie met blok en bal afpakken'},
   {v:'2026-12-11.28',d:'11 dec',t:'Animaties langzaam afspelen met de knop 🐢 50%. Strafcorner verdedigend: uitlopers en lijnstoppers benoemd'},
   {v:'2026-12-11.27',d:'11 dec',t:'Laptop strakker: bovenbalk, categorieën in een zijbalk links, groter veld en uitleg die meescrollt'},
   {v:'2026-12-11.26',d:'11 dec',t:'Feedbackknop rechtsboven, melding over anoniem gebruik op het startscherm en anoniem bijhouden welke onderdelen gebruikt worden'},
