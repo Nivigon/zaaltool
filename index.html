@@ -2376,8 +2376,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.44';
+const APP_VERSION='2026-12-11.45';
 const CHANGELOG=[
+  {v:'2026-12-11.45',d:'11 dec',t:'Quiz: vraag over een golvende wedstrijd gesplitst in tegenstander heeft de bal en jij mag de bal nemen'},
   {v:'2026-12-11.44',d:'11 dec',t:'Tips and Tricks: Passen van de bal (4 lessen). Quiz: 3 nieuwe vragen over pushen'},
   {v:'2026-12-11.43',d:'11 dec',t:'Designer modus: knop Quizvragen bekijken met alle vragen en antwoorden'},
   {v:'2026-12-11.42',d:'11 dec',t:'Quiz: kies makkelijk (30 s) of moeilijk (15 s). Sterk lopen is nu meerkeuze, de wisselvragen zijn vervangen'},
@@ -2612,7 +2613,8 @@ const QUIZ=[
  {id:17,type:'open',q:'Hoeveel tijd heeft de nemer bij een shoot-out?',ok:['geen','onbeperkt','oneindig','zo lang','niet'],ans:'Er is geen tijdslimiet'},
  {id:18,type:'mc',q:'Wat is de beste tip voor de keeper bij een shoot-out?',media:()=>quizMedia('q18','base-shootout-1','so-keeper',{noLines:true}),opts:['Uit de goal komen en tussen bal en goal blijven','Op de lijn blijven staan','Vroeg gaan liggen'],a:0},
  {id:19,type:'mc',q:'Telt een backhand blok voor de regel "in het blok spelen" als je voeten achter de stick staan?',img:'bhachter',opts:['Ja','Nee'],a:0},
- {id:20,type:'mc',q:'De wedstrijd golft op en neer. Wat doe je als de bal uit is?',opts:['Terug naar de basis: dobbelsteen of huisje','Snel de bal inspelen voor een counter','Iedereen vooruit naar de goal van de tegenstander'],a:0},
+ {id:20,type:'mc',q:'Het spel gaat snel op en neer. De bal gaat uit en de tegenstander krijgt de bal. Wat doe je?',opts:['Snel terug naar je formatie','Blijven staan waar je staat','Iedereen vooruit naar de goal van de tegenstander'],a:0,ans:'Snel terug naar je formatie (de dobbelsteen 5)'},
+ {id:25,type:'mc',q:'Het spel gaat snel op en neer. De bal gaat uit en jij mag de bal nemen. Wat doe je?',opts:['Rustig je structuur neerzetten: het huisje','Snel de bal inspelen voor een counter','Iedereen vooruit naar de goal van de tegenstander'],a:[0,1],ans:'Allebei goed! Snel inspelen voor een counter is wel echt een gevorderde coachbeslissing. Met een beginnersploeg is eerst de structuur neerzetten belangrijker.'},
  {id:22,type:'mc',q:'Mag je in de zaal de bal slaan of flatsen?',opts:['Ja','Nee'],a:1,ans:'Nee, in de zaal mag je alleen pushen'},
  {id:23,type:'mc',q:'Hoeveel voorzwaai hoort bij de regel voor de push in de zaal?',opts:['30 cm','50 cm','1 meter'],a:1,ans:'50 cm (niet 30 cm, daar is vaak verwarring over)'},
  {id:24,type:'mc',q:'Mag je in de zaal een backhand push gebruiken?',opts:['Ja, AMHC stimuleert dit, zeker bij een schot op goal','Nee, dat is niet toegestaan','Alleen de keeper mag dat'],a:0},
