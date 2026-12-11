@@ -529,6 +529,16 @@
   .lanim .lslow{margin-left:auto;margin-right:6px}
   .choice button.lockd{opacity:.55;cursor:not-allowed;display:flex;flex-direction:column;align-items:center;line-height:1.2}
   .choice button.lockd small{font-size:11px;font-weight:600}
+  #gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(160deg,#0e3a5c,#1b6a9c);display:flex;align-items:center;justify-content:center;padding:20px}
+  #gate .gbox{background:#fff;border-radius:20px;max-width:380px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 20px 60px #0005}
+  #gate img{width:84px}
+  #gate h2{margin:8px 0 4px;font-size:24px}
+  #gate p{color:#5b6775;margin:0 0 16px}
+  #gate input{width:100%;box-sizing:border-box;padding:14px;font-size:17px;border:2px solid #d5dbe3;border-radius:12px;text-align:center}
+  #gate .gerr{color:#a32d2d;min-height:20px;font-size:13px;margin:6px 0}
+  #gate button{width:100%;padding:13px;font-size:17px}
+  #gate .ghint{font-size:12px;color:#8a95a2;margin-top:12px}
+  body.gated #fbBtn, body.gated #dzBtn, body.gated #upWrap{display:none !important}
 </style>
 </head>
 <body class="m-start">
@@ -2308,8 +2318,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.34';
+const APP_VERSION='2026-12-11.35';
 const CHANGELOG=[
+  {v:'2026-12-11.35',d:'11 dec',t:'Inlogscherm met code bij het openen (één keer per apparaat)'},
   {v:'2026-12-11.34',d:'11 dec',t:'Niveau gevorderd staat op slot (in ontwikkeling)'},
   {v:'2026-12-11.33',d:'11 dec',t:'Omgevallen huisje: stap 6, de hulpkant zakt schuin naar achter (5 ondersteunt 4, 3 komt naar binnen)'},
   {v:'2026-12-11.32',d:'11 dec',t:'Tips and Tricks: Wat te doen onder druk, met animaties van sterk lopen en eerst breed, dan sterk lopen'},
@@ -2478,6 +2489,24 @@ function openFeedback(){
   setTimeout(()=>{const ta=$('fbText');if(ta)ta.focus();},50);
 }
 (function(){ const b=document.createElement('button'); b.id='fbBtn'; b.textContent='💬 Feedback'; b.addEventListener('click',openFeedback); document.body.appendChild(b); })();
+
+/* ---------- inlogscherm (kleine drempel) ---------- */
+const GATE_HASH='029ae9ba6eb51ec632c30faa030ab4fa2cda3f18801dbb33bbef5861cc1eca4c';
+(function(){
+  let ok=false; try{ok=localStorage.getItem('zh-gate')===GATE_HASH;}catch(e){}
+  if(ok) return;
+  const logoSrc=(document.querySelector('.cardHead .logo')||{}).src||'';
+  const ov=document.createElement('div'); ov.id='gate';
+  ov.innerHTML=`<form class="gbox"><img src="${logoSrc}" alt="AMHC"><h2>AMHC Zaaltool</h2><p>Voer de inlogcode in om verder te gaan.</p>
+    <input type="password" id="gateIn" placeholder="Inlogcode" autocomplete="current-password"><div class="gerr" id="gateErr"></div><button type="submit" class="primary">Inloggen</button>
+    <div class="ghint">Geen code? Vraag hem aan je coach of de TC van AMHC.</div></form>`;
+  document.body.appendChild(ov); document.body.classList.add('gated');
+  const inp=ov.querySelector('#gateIn'); setTimeout(()=>inp.focus(),80);
+  ov.querySelector('form').addEventListener('submit',async e=>{e.preventDefault();
+    let h=''; try{h=await sha256hex(inp.value.trim().toLowerCase());}catch(_){}
+    if(h===GATE_HASH){ try{localStorage.setItem('zh-gate',GATE_HASH);}catch(_){} ov.remove(); document.body.classList.remove('gated'); try{ZT.log('inloggen','','');}catch(_){} }
+    else{ $('gateErr').textContent='Deze code klopt niet. Probeer het opnieuw.'; inp.value=''; inp.focus(); }});
+})();
 </script>
 </body>
 </html>
