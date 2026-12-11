@@ -570,12 +570,25 @@
   .qverdict{font-size:19px;font-weight:800}
   .qfb .qnext{align-self:flex-end;padding:12px 18px;font-size:16px}
   .qend{text-align:center;align-items:center}
+  .qlvl{display:flex;flex-direction:column;gap:2px}.qlvl b{font-size:18px}.qlvl small{color:#5b6775;font-size:14px}
+  .qpush{background:#fff4d6;border:1px solid #f0c14d;border-radius:12px;padding:12px 14px;font-size:16px;display:flex;flex-direction:column;gap:10px;align-items:center}.qpush button{padding:12px 18px;font-size:16px}
   .qscore{font-size:30px;font-weight:700;color:#5b6775}.qscore span{font-size:72px;color:var(--accent);font-weight:800}
   .qmsg{font-size:18px;margin:0}
   .qwrong{list-style:none;padding:0;margin:0;text-align:left;display:flex;flex-direction:column;gap:8px;width:100%}
   .qwrong li{background:#fff4f4;border:1px solid #f4c7c7;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:14px}
   .qwrong b{color:#1d6b34}
   .qbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.qbtns button{padding:12px 18px;font-size:16px}
+  #quizAll{position:fixed;inset:0;z-index:420;background:#eef2f6;overflow:auto;padding:14px}
+  .qawrap{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+  .qatop{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.qatop b{font-size:20px}.qatop span{color:#5b6775;flex:1;font-size:14px}
+  .qatop .qx{width:44px;height:44px;border-radius:50%;border:none;background:#fff;font-size:20px;box-shadow:0 2px 8px #0002;cursor:pointer}
+  .qalist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+  .qalist>li{background:#fff;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .qahead{display:flex;gap:8px;font-size:12px}.qatype{background:#e8f2fa;color:var(--accent);border-radius:20px;padding:2px 10px;font-weight:700}.qamedia{color:#5b6775}
+  .qaq{font-weight:700;font-size:16px}
+  .qalist img{max-width:220px;border-radius:8px}
+  .qaopts{margin:0;padding-left:18px;font-size:15px}.qaopts li.ok{color:#1d6b34;font-weight:700}
+  .qaans{font-size:13px;color:#5b6775}
 </style>
 </head>
 <body class="m-start">
@@ -605,7 +618,7 @@
     <div class="tiles">
       <button class="tile big" id="goViewer"><span class="ic">🏑</span><span><b>Zaalhockey voor mij</b><small>Patronen, opstellingen en animaties die passen bij jouw niveau.</small></span></button>
       <div class="tilerow">
-        <button class="tile" id="goQuiz"><span class="ic">❓</span><span><b>Test je Zaal IQ</b><small>10 vragen over zaalhockey, 15 seconden per vraag.</small></span></button>
+        <button class="tile" id="goQuiz"><span class="ic">❓</span><span><b>Test je Zaal IQ</b><small>10 vragen over zaalhockey. Kies makkelijk of moeilijk.</small></span></button>
         <button class="tile" id="goCoach"><span class="ic">📋</span><span><b>Coachbord</b><small>Toegang tot alle niveaus en het tactiekbord.</small></span></button>
       </div>
     </div>
@@ -650,7 +663,7 @@
       <button id="dupBoard">Dupliceer</button>
       <button id="delBoard">Verwijder</button>
     </div>
-    <div class="grp"><button id="fsOpen" class="primary">⛶ Volledig scherm</button><button id="download" class="dz-only">💾 Download met alles erin</button></div>
+    <div class="grp"><button id="fsOpen" class="primary">⛶ Volledig scherm</button><button id="download" class="dz-only">💾 Download met alles erin</button><button id="quizList" class="dz-only">❓ Quizvragen bekijken</button></div>
     <div class="grp"><span id="status">Laden…</span></div>
   </div>
 
@@ -2358,8 +2371,10 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.41';
+const APP_VERSION='2026-12-11.43';
 const CHANGELOG=[
+  {v:'2026-12-11.43',d:'11 dec',t:'Designer modus: knop Quizvragen bekijken met alle vragen en antwoorden'},
+  {v:'2026-12-11.42',d:'11 dec',t:'Quiz: kies makkelijk (30 s) of moeilijk (15 s). Sterk lopen is nu meerkeuze, de wisselvragen zijn vervangen'},
   {v:'2026-12-11.41',d:'11 dec',t:'Quiz: vraag over de bal van de grond is nu ja of nee'},
   {v:'2026-12-11.40',d:'11 dec',t:'Quiz: extra vraag. Wie is dit?'},
   {v:'2026-12-11.39',d:'11 dec',t:'Nieuwe naam: AMHC Zaal IQ, met eigen logo op het inlogscherm, beginscherm en menu. De quiz heet nu Test je Zaal IQ'},
@@ -2580,7 +2595,7 @@ const QUIZ=[
  {id:6,type:'open',q:'Hoe heet deze opstelling in de opbouw?',media:()=>quizMedia('q6','base-opbouw-1','dobbel-naar-huisje',{steps:[1],only:['green','k2'],noLines:true,noBall:true}),ok:['huisje','huis'],no:['omgevallen'],ans:'Huisje'},
  {id:7,type:'mc',q:'Bal boven: wie zet hier de balk dicht?',media:()=>quizMedia('q7','base-press-1','balkant',{steps:[0],noLines:true}),opts:['1','2','3'],a:1},
  {id:8,type:'mc',q:'Welke kant op past de verdediger (groen 1) zijn hoek aan om een passlijn naar voren vrij te krijgen?',media:()=>quizMedia('q8','base-opbouw-1','hoek-zonder',{steps:[0],noLines:true}),opts:['Naar buiten, richting de zijlijn','De as in','Naar achter'],a:0},
- {id:9,type:'open',q:'Wat is "sterk lopen" als je onder druk staat?',ok:['forehand','rechts'],ans:'Naar je forehand lopen (jouw rechterkant)'},
+ {id:9,type:'mc',q:'Wat is "sterk lopen" als je onder druk staat?',opts:['Naar je forehand lopen (jouw rechterkant)','Naar je backhand lopen (jouw linkerkant)','Zo hard mogelijk naar voren sprinten','De bal meteen hard wegspelen'],a:0},
  {id:10,type:'mc',q:'Je pakt de bal af. Naar welke kant wil je 9 van de 10 keer?',opts:['Links','Rechts','Maakt niet uit'],a:1},
  {id:11,type:'open',q:'Hoe heet de speler achter de balbezitter die de bal naar de andere kant verplaatst?',ok:['verhuiz','guard'],ans:'De verhuizer (of guard)'},
  {id:12,type:'mc',q:'Je verliest de bal. Wat doen de spelers die niet het dichtst bij de bal staan?',media:()=>quizMedia('q12','base-oms-1','oms-v-druk',{steps:[0],noLines:true}),opts:['Naar je huis rennen','Allemaal druk zetten','Blijven staan'],a:0},
@@ -2590,29 +2605,38 @@ const QUIZ=[
  {id:16,type:'mc',q:'Waar staan de verdedigers bij het fluitsignaal van een shoot-out?',media:()=>quizMedia('q16','base-shootout-1','so-werking',{steps:[0],noLines:true}),opts:['In de cirkel van de aanvallende partij','Naast de nemer','Op de middenlijn'],a:0},
  {id:17,type:'open',q:'Hoeveel tijd heeft de nemer bij een shoot-out?',ok:['geen','onbeperkt','oneindig','zo lang','niet'],ans:'Er is geen tijdslimiet'},
  {id:18,type:'mc',q:'Wat is de beste tip voor de keeper bij een shoot-out?',media:()=>quizMedia('q18','base-shootout-1','so-keeper',{noLines:true}),opts:['Uit de goal komen en tussen bal en goal blijven','Op de lijn blijven staan','Vroeg gaan liggen'],a:0},
- {id:19,type:'mc',q:'Je hebt een achterstand bij de O10. Mag je de keeper wisselen voor een veldspeler?',opts:['Ja','Nee'],a:1},
- {id:20,type:'mc',q:'Bij hoeveel spelers plus een keeper doe je een teamwissel (alle 5 eraf)?',opts:['8','9','10'],a:2},
+ {id:19,type:'mc',q:'Telt een backhand blok voor de regel "in het blok spelen" als je voeten achter de stick staan?',img:'bhachter',opts:['Ja','Nee'],a:0},
+ {id:20,type:'mc',q:'De wedstrijd golft op en neer. Wat doe je als de bal uit is?',opts:['Terug naar de basis: dobbelsteen of huisje','Snel de bal inspelen voor een counter','Iedereen vooruit naar de goal van de tegenstander'],a:0},
  {id:21,type:'mc',q:'Wie is dit?',img:'nando',opts:['Pieter','Mango','Danny Cassiem','Nando'],a:[1,3],ans:'Nando! Ook bekend als Mango, Nacho en Armango von Lunterkauzen'}];
-const QZ={list:[],i:0,score:0,res:[],timer:null,left:15,locked:false};
+const QZ={list:[],i:0,score:0,res:[],timer:null,left:15,locked:false,secs:15,mode:'moeilijk'};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function quizNorm(t){return (' '+String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ');}
 function openQuiz(){
   let ov=$('quiz'); if(ov) ov.remove();
   ov=document.createElement('div'); ov.id='quiz'; document.body.appendChild(ov); document.body.classList.add('quizopen');
+  ov.innerHTML=`<div class="qwrap"><div class="qtop"><b>Quiz</b><span>Kies je niveau</span><button class="qx" aria-label="Sluiten">✕</button></div>
+    <div class="qcard"><h2 class="qq">Hoe moeilijk wil je het?</h2><div class="qans">
+    <button class="qopt qlvl" data-m="makkelijk"><b>🟢 Makkelijk</b><small>30 seconden per vraag</small></button>
+    <button class="qopt qlvl" data-m="moeilijk"><b>🔴 Moeilijk</b><small>15 seconden per vraag</small></button></div></div></div>`;
+  ov.querySelector('.qx').addEventListener('click',closeQuiz);
+  ov.querySelectorAll('.qlvl').forEach(b=>b.addEventListener('click',()=>startQuiz(b.dataset.m)));
+}
+function startQuiz(mode){
+  QZ.mode=mode; QZ.secs=mode==='makkelijk'?30:15;
   QZ.list=shuffle(QUIZ).slice(0,10).map(q=>q.type==='mc'?Object.assign({},q,{order:shuffle(q.opts.map((_,i)=>i))}):Object.assign({},q));
-  QZ.i=0; QZ.score=0; QZ.res=[]; try{ZT.log('quiz start','','');}catch(e){}
+  QZ.i=0; QZ.score=0; QZ.res=[]; try{ZT.log('quiz start',mode,'');}catch(e){}
   quizShow();
 }
 function closeQuiz(){ clearInterval(QZ.timer); const ov=$('quiz'); if(ov) ov.remove(); document.body.classList.remove('quizopen'); miniRun++; }
 function quizShow(){
-  clearInterval(QZ.timer); QZ.locked=false; QZ.left=15;
+  clearInterval(QZ.timer); QZ.locked=false; QZ.left=QZ.secs;
   const q=QZ.list[QZ.i], ov=$('quiz');
   let media='';
   if(q.img&&IMGS[q.img]) media=`<img class="qimg" src="${IMGS[q.img]}" alt="">`;
   else if(q.blok) media=BLOK_ANIM;
   else if(q.media) media='<div class="minihost qmini"></div>';
   ov.innerHTML=`<div class="qwrap"><div class="qtop"><b>Quiz</b><span>Vraag ${QZ.i+1} van ${QZ.list.length}</span><button class="qx" aria-label="Sluiten">✕</button></div>
-    <div class="qtimer"><i id="qbar"></i><span id="qsec">15</span></div>
+    <div class="qtimer"><i id="qbar"></i><span id="qsec">${QZ.secs}</span></div>
     <div class="qcard"><h2 class="qq"></h2>${media}<div class="qans"></div><div class="qfb" id="qfb"></div></div></div>`;
   ov.querySelector('.qq').textContent=q.q;
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
@@ -2627,7 +2651,7 @@ function quizShow(){
       const good=q.ok.some(k=>t.includes(k))&&!(q.no||[]).some(k=>t.includes(k)); quizAnswer(good,null,inp.value);});
   }
   const t0=Date.now();
-  QZ.timer=setInterval(()=>{ const left=Math.max(0,15-(Date.now()-t0)/1000); QZ.left=left; const bar=$('qbar'); if(bar){bar.style.width=(left/15*100)+'%'; bar.classList.toggle('low',left<5);} const sec=$('qsec'); if(sec) sec.textContent=Math.ceil(left); if(left<=0){ clearInterval(QZ.timer); quizAnswer(false,null,null,true);} },100);
+  QZ.timer=setInterval(()=>{ const left=Math.max(0,QZ.secs-(Date.now()-t0)/1000); QZ.left=left; const bar=$('qbar'); if(bar){bar.style.width=(left/QZ.secs*100)+'%'; bar.classList.toggle('low',left<5);} const sec=$('qsec'); if(sec) sec.textContent=Math.ceil(left); if(left<=0){ clearInterval(QZ.timer); quizAnswer(false,null,null,true);} },100);
 }
 function quizAnswer(good,btn,typed,timeout){
   if(QZ.locked) return; QZ.locked=true; clearInterval(QZ.timer);
@@ -2648,17 +2672,40 @@ function quizAnswer(good,btn,typed,timeout){
 function quizEnd(){
   miniRun++; const ov=$('quiz'), n=QZ.list.length, sc=QZ.score;
   const msg=sc>=9?'Topper! Jij kent de zaal door en door.':sc>=7?'Heel goed! Je weet al veel.':sc>=5?'Goed bezig, er valt nog wat te leren.':'Blijf oefenen, kijk nog eens bij Zaalhockey voor mij.';
-  try{ZT.log('quiz klaar',sc+' van '+n,'');}catch(e){}
+  try{ZT.log('quiz klaar',sc+' van '+n,QZ.mode);}catch(e){}
+  const push=QZ.mode==='makkelijk'&&sc>=8;
   ov.innerHTML=`<div class="qwrap"><div class="qtop"><b>Quiz</b><span>Klaar!</span><button class="qx" aria-label="Sluiten">✕</button></div>
     <div class="qcard qend"><div class="qscore"><span>${sc}</span>/ ${n}</div><p class="qmsg">${msg}</p>
     ${QZ.res.some(r=>!r.good)?'<h3>Dit ging nog niet goed</h3><ul class="qwrong"></ul>':'<p>Alles goed! 🏆</p>'}
-    <div class="qbtns"><button class="primary" id="qAgain">↺ Opnieuw</button><button id="qBack">Terug naar het menu</button></div></div></div>`;
+    ${push?'<div class="qpush">💪 Sterk gedaan op makkelijk! Durf jij het nu op moeilijk, met maar 15 seconden per vraag?<button class="primary" id="qHard">Probeer moeilijk</button></div>':''}
+    <div class="qbtns"><button class="${push?'':'primary'}" id="qAgain">↺ Opnieuw</button><button id="qBack">Terug naar het menu</button></div></div></div>`;
   const ul=ov.querySelector('.qwrong'); if(ul) QZ.res.filter(r=>!r.good).forEach(r=>{const li=document.createElement('li'); li.innerHTML='<span></span><b></b>'; li.querySelector('span').textContent=r.q; li.querySelector('b').textContent='Antwoord: '+r.right; ul.appendChild(li);});
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
   $('qAgain').addEventListener('click',openQuiz); $('qBack').addEventListener('click',closeQuiz);
+  const qh=$('qHard'); if(qh) qh.addEventListener('click',()=>startQuiz('moeilijk'));
 }
 $('goQuiz').addEventListener('click',openQuiz);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('quiz')) closeQuiz(); });
+
+function showQuizList(){
+  let ov=$('quizAll'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='quizAll';
+  const media=q=>q.img?'📷 Foto':q.blok?'🎬 Blok-animatie':q.media?'🏑 Veld/animatie':'';
+  ov.innerHTML=`<div class="qawrap"><div class="qatop"><b>Alle quizvragen (${QUIZ.length})</b><span>Per ronde krijg je er 10 willekeurig. Makkelijk 30 s, moeilijk 15 s.</span><button class="qx" aria-label="Sluiten">✕</button></div><ol class="qalist"></ol></div>`;
+  const ol=ov.querySelector('.qalist');
+  QUIZ.forEach(q=>{ const li=document.createElement('li');
+    const goodIdx=[].concat(q.a!=null?q.a:[]);
+    li.innerHTML=`<div class="qahead"><span class="qatype">${q.type==='mc'?'Meerkeuze':'Open'}</span><span class="qamedia">${media(q)}</span></div><div class="qaq"></div>${q.img&&IMGS[q.img]?`<img src="${IMGS[q.img]}" alt="">`:''}<ul class="qaopts"></ul><div class="qaans"></div>`;
+    li.querySelector('.qaq').textContent=q.id+'. '+q.q;
+    const ul=li.querySelector('.qaopts');
+    if(q.type==='mc') q.opts.forEach((o,i)=>{const x=document.createElement('li'); x.textContent=(goodIdx.includes(i)?'✓ ':'')+o; if(goodIdx.includes(i)) x.className='ok'; ul.appendChild(x);});
+    else { const x=document.createElement('li'); x.className='ok'; x.textContent='Goed als het antwoord bevat: '+q.ok.join(', ')+((q.no||[]).length?' (maar niet: '+q.no.join(', ').trim()+')':''); ul.appendChild(x); }
+    if(q.ans) li.querySelector('.qaans').textContent='Uitleg na het antwoord: '+q.ans;
+    ol.appendChild(li); });
+  document.body.appendChild(ov);
+  ov.querySelector('.qx').addEventListener('click',()=>ov.remove());
+}
+$('quizList').addEventListener('click',showQuizList);
 </script>
 </body>
 </html>
