@@ -2377,8 +2377,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.46';
+const APP_VERSION='2026-12-11.47';
 const CHANGELOG=[
+  {v:'2026-12-11.47',d:'11 dec',t:'Quiz: bij naar je huis rennen staat nu dat je huis je eigen goal is'},
   {v:'2026-12-11.46',d:'11 dec',t:'Quizoverzicht in designer modus toont bij elke vraag het goede antwoord'},
   {v:'2026-12-11.45',d:'11 dec',t:'Quiz: vraag over een golvende wedstrijd gesplitst in tegenstander heeft de bal en jij mag de bal nemen'},
   {v:'2026-12-11.44',d:'11 dec',t:'Tips and Tricks: Passen van de bal (4 lessen). Quiz: 3 nieuwe vragen over pushen'},
@@ -2607,7 +2608,7 @@ const QUIZ=[
  {id:9,type:'mc',q:'Wat is "sterk lopen" als je onder druk staat?',opts:['Naar je forehand lopen (jouw rechterkant)','Naar je backhand lopen (jouw linkerkant)','Zo hard mogelijk naar voren sprinten','De bal meteen hard wegspelen'],a:0},
  {id:10,type:'mc',q:'Je pakt de bal af. Naar welke kant wil je 9 van de 10 keer?',opts:['Links','Rechts','Maakt niet uit'],a:1},
  {id:11,type:'open',q:'Hoe heet de speler achter de balbezitter die de bal naar de andere kant verplaatst?',ok:['verhuiz','guard'],ans:'De verhuizer (of guard)'},
- {id:12,type:'mc',q:'Je verliest de bal. Wat doen de spelers die niet het dichtst bij de bal staan?',media:()=>quizMedia('q12','base-oms-1','oms-v-druk',{steps:[0],noLines:true}),opts:['Naar je huis rennen','Allemaal druk zetten','Blijven staan'],a:0},
+ {id:12,type:'mc',q:'Je verliest de bal. Wat doen de spelers die niet het dichtst bij de bal staan?',media:()=>quizMedia('q12','base-oms-1','oms-v-druk',{steps:[0],noLines:true}),opts:['Naar je huis rennen (je eigen goal)','Allemaal druk zetten','Blijven staan'],a:0,ans:'Naar je huis rennen: je huis is je eigen goal. Verzamel in het midden voor je goal en bescherm die als eerste.'},
  {id:13,type:'mc',q:'Hoe heten de twee verdedigers die bij de strafcorner naar de aanvallers rennen?',media:()=>quizMedia('q13','base-corner-1','corner-vierkant-uit',{noLines:true},'corner'),opts:['Uitlopers','Lijnstoppers','Hulpkant'],a:0},
  {id:14,type:'open',q:'En hoe heten de twee die naast de keeper de bal van de lijn houden?',ok:['lijnstop','lijn stop','lijnstopper'],ans:'Lijnstoppers'},
  {id:15,type:'mc',q:'Waar zet je bij jongere teams de schutter bij een aanvallende corner?',media:()=>quizMedia('q15','base-corner-1','corner-aanval',{noLines:true},'corner'),opts:['Bijna tegenover de aangever','Zo ver mogelijk weg','Naast de keeper'],a:0},
