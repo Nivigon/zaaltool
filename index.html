@@ -619,6 +619,21 @@
   .ic .dot{width:.6em;height:.6em}
   .tcheck li:before{content:'' !important;background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat !important}
   .qinfo{margin:0;font-size:14px;color:#33404d;background:#f4f9fd;border:1px solid #d5e6f3;border-radius:10px;padding:10px 12px;line-height:1.45}
+  .qzsvg{width:100%;height:auto;display:block;border-radius:12px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .qztok{cursor:grab}
+  .qzhint{margin:0 0 6px;font-size:13px;color:#5a6b62}
+  .qzcheck{margin-top:10px;width:100%;padding:12px;font-size:16px}
+  .qzcheck:disabled{opacity:.45}
+  .qzgap{font-size:17px;line-height:2.3}
+  .qzblank{display:inline-block;min-width:96px;border:none;border-bottom:3px solid #0b7a3e;background:#f4f9f6;border-radius:8px 8px 0 0;padding:2px 10px;font-weight:700;text-align:center;color:#075c2e;font-size:16px;cursor:pointer}
+  .qzblank.empty{color:#9aa9a1}
+  .qzbank{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .qzchip{border-radius:20px;background:#e6f3ec;border:1px solid #bfe0cd;color:#075c2e;font-weight:700;padding:8px 14px;font-size:15px;cursor:pointer}
+  .qzchip.used{opacity:.3}
+  .qzorder{display:flex;flex-direction:column;gap:8px}
+  .qzorder button{text-align:left;display:flex;gap:10px;align-items:center;border:1px solid #cfd8d3;background:#fff;border-radius:12px;padding:11px 14px;font-size:15px;cursor:pointer}
+  .qzorder .num{width:28px;height:28px;border-radius:50%;background:#e3e8e5;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 28px}
+  .qzorder button.set .num{background:#0b7a3e;color:#fff}
 </style>
 </head>
 <body class="m-start">
@@ -2406,8 +2421,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.60';
+const APP_VERSION='2026-12-11.61';
 const CHANGELOG=[
+  {v:'2026-12-11.61',d:'11 dec',t:'Quiz: 6 nieuwe vragen met nieuwe vraagsoorten (slepen, woorden invullen, tikken op het veld, volgorde), nu 31 vragen'},
   {v:'2026-12-11.60',d:'11 dec',t:'Quiz: bij een fout antwoord staat het goede antwoord dikgedrukt in een eigen vak, met de uitleg eronder'},
   {v:'2026-12-11.59',d:'11 dec',t:'Strafcorner aanvallend: rood 4 weggehaald, nu 4 rode spelers'},
   {v:'2026-12-11.58',d:'11 dec',t:'Quiz: duidelijk dat je elke ronde 10 willekeurige vragen krijgt, dus vaker spelen loont'},
@@ -2665,7 +2681,57 @@ const QUIZ=[
  {id:22,type:'mc',q:'Mag je in de zaal de bal slaan of flatsen?',opts:['Ja','Nee'],a:1,ans:'Nee, in de zaal mag je alleen pushen'},
  {id:23,type:'mc',q:'Tot hoeveel voorzwaai is het nog een push in de zaal?',opts:['30 cm','50 cm','1 meter'],a:1,ans:'Binnen 50 cm voorzwaai is het een push (niet 30 cm, daar is vaak verwarring over)'},
  {id:24,type:'mc',q:'Mag je in de zaal een backhand push gebruiken?',opts:['Ja, AMHC stimuleert dit, zeker bij een schot op goal','Nee, dat is niet toegestaan','Alleen de keeper mag dat'],a:0},
- {id:21,type:'mc',q:'Wie is dit?',img:'nando',ansImg:'mango',opts:['Pieter','Mango','Danny Cassiem','Nando'],a:[1,3],ans:'Nando! Ook bekend als Mango, Nacho en Armango von Lunterkauzen'}];
+ {id:21,type:'mc',q:'Wie is dit?',img:'nando',ansImg:'mango',opts:['Pieter','Mango','Danny Cassiem','Nando'],a:[1,3],ans:'Nando! Ook bekend als Mango, Nacho en Armango von Lunterkauzen'},
+ {id:26,type:'drag',extra:15,q:'Zet de 4 verdedigers in het vierkant naast de goal. Let op: wie staat voor en wie achter?',hint:'Sleep de rondjes naar de plekken met een stippellijn.',
+  short:'Uitlopers (U) voor, lijnstoppers (L) achter',ans:'De uitlopers staan voor, het dichtst bij de lijn: zij lopen als eerste uit om druk te zetten. De lijnstoppers staan achter: zij komen naast de keeper op de lijn en houden de bal van de doellijn.',
+  build(box){
+    const svg=qzSvg(box,'330 40 440 330'); qzToken(svg,550,108,'#8e3bbd','K',18);
+    const spots=[{x:404,y:127,want:'U'},{x:448,y:127,want:'U'},{x:404,y:88,want:'L'},{x:448,y:88,want:'L'}];
+    spots.forEach(p=>qzEl('circle',{cx:p.x,cy:p.y,r:18,fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-dasharray':'5 5'},svg));
+    qzLabel(svg,426,168,'Vierkant','#fff',15);
+    [['U',400],['L',480],['U',560],['L',640]].forEach(([l,x])=>{const g=qzToken(svg,x,290,'#0b9a4a',l,18);g._role=l;qzDrag(svg,g,spots,()=>qzReady(spots.every(p=>p.tok)));});
+    qzLabel(svg,520,345,'U = uitloper,  L = lijnstopper','#fff',16);
+    return ()=>spots.every(p=>p.tok&&p.tok._role===p.want);
+  }},
+ {id:27,type:'gap',extra:5,q:'Vul de ontbrekende woorden in.',hint:'Tik op een woord, het komt op de eerste lege plek. Tik op een ingevuld woord om het weg te halen.',
+  short:'rechts en backhand',ans:'Pakken we de bal af, dan willen we 9 van de 10 keer naar rechts. Daar is de backhand van de verdediger, en die kant is moeilijker te verdedigen.',
+  build(box){ return qzGap(box,'Pakken we de bal af, dan willen we 9 van de 10 keer naar {0}, want daar is de {1} van de verdediger.',['rechts','backhand'],['links','rechts','forehand','backhand','keeper']); }},
+ {id:28,type:'tap',extra:5,q:'De aangever ontbreekt. Tik op de plek waar de aangever bij AMHC staat bij de jongste jeugd.',hint:'Tik op de goede kant van de goal, op de achterlijn.',
+  short:'Vanaf deze kant: rechts van de goal in dit beeld',ans:'Bij AMHC geven we bij de jongste jeugd en junioren aan vanaf deze kant. De aanname is dan makkelijker en dat geeft de makkelijkste push of doelpoging.',
+  build(box){
+    const svg=qzSvg(box,'200 20 700 620'); qzToken(svg,550,108,'#8e3bbd','K',20);
+    [[404,94,'3'],[448,94,'1'],[404,127,'2'],[448,127,'5']].forEach(([x,y,l])=>qzToken(svg,x,y,'#0b9a4a',l,18));
+    [[467,560,'2'],[626,560,'3'],[813,490,'5']].forEach(([x,y,l])=>qzToken(svg,x,y,'#d43b3b',l));
+    let mark=null,val=null;
+    svg.addEventListener('pointerdown',e=>{ if(QZ.locked) return; const p=qzPt(svg,e); if(mark) mark.remove(); mark=qzToken(svg,p.x,p.y,'#d43b3b','1'); mark.style.opacity=.85; val=p; qzReady(true); });
+    return ()=>val&&val.x>617&&val.x<1000&&Math.abs(val.y-135)<70;
+  }},
+ {id:29,type:'drag',extra:5,q:'Je wilt een snelle corner spelen. Sleep de schutter (S) naar de beste plek.',hint:'Kies een van de drie plekken met een stippellijn.',
+  short:'Bijna tegenover de aangever',ans:'Hoe dichter de schutter bij de aangever staat, hoe sneller het schot. Dat raden we bij jongere teams altijd aan, maar ook oudere teams kiezen hiervoor als ze tijd willen winnen. Vanaf de plekken meer voor de goal heb je een mooiere hoek om te scoren. Maar dan is de bal langer onderweg naar de schutter en zijn de uitlopers eerder bij je.',
+  build(box){
+    const svg=qzSvg(box,'200 20 750 680'); qzToken(svg,550,108,'#8e3bbd','K',20);
+    [[404,94,'3'],[448,94,'1'],[404,127,'2'],[448,127,'5']].forEach(([x,y,l])=>qzToken(svg,x,y,'#0b9a4a',l,18));
+    qzToken(svg,800,130,'#d43b3b','1'); qzEl('circle',{cx:772,cy:134,r:8,fill:'#fff'},svg); qzLabel(svg,800,88,'Aangever');
+    const spots=[{x:805,y:470},{x:626,y:560},{x:467,y:560}];
+    spots.forEach(p=>qzEl('circle',{cx:p.x,cy:p.y,r:24,fill:'none',stroke:'#fff','stroke-width':2.5,'stroke-dasharray':'5 5'},svg));
+    const g=qzToken(svg,330,640,'#d43b3b','S'); qzDrag(svg,g,spots,()=>qzReady(spots.some(p=>p.tok)));
+    return ()=>spots[0].tok===g;
+  }},
+ {id:30,type:'order',extra:10,q:'Omschakelen verdedigend: we verliezen de bal. Zet de stappen in de goede volgorde.',hint:'Tik de stappen aan in de volgorde 1, 2, 3. Tik nog een keer om opnieuw te beginnen.',
+  short:'1. We verliezen de bal, 2. de dichtstbijzijnde speler zet druk op de bal, 3. de rest rent naar huis (eigen goal)',ans:'',
+  build(box){ return qzOrder(box,['De rest rent naar huis (eigen goal)','We verliezen de bal','De dichtstbijzijnde speler zet druk op de bal'],[1,2,0]); }},
+ {id:31,type:'drag',extra:20,q:'De keeper stapt uit. Sleep de 4 verdedigers naar de plek waar ze moeten eindigen.',hint:'Sleep U en L vanuit het vierkant naar hun eindplek. Er zijn geen hulplijnen.',
+  short:'Uitlopers (U) naar de aanvallers, lijnstoppers (L) naast de keeper op de lijn',ans:'De uitlopers rennen naar de aanvallers om druk te zetten. De lijnstoppers gaan naast de keeper op de doellijn staan: zij houden de bal van de lijn en ondersteunen de keeper. Zo start je in een vierkant en eindig je weer in een (groot) vierkant.',
+  build(box){
+    const svg=qzSvg(box,'300 20 520 470'); qzToken(svg,550,170,'#8e3bbd','K',18);
+    [[470,450,'2'],[626,460,'3'],[760,410,'5']].forEach(([x,y,l])=>qzToken(svg,x,y,'#d43b3b',l,18));
+    qzToken(svg,780,130,'#d43b3b','1',18); qzEl('circle',{cx:755,cy:134,r:7,fill:'#fff'},svg);
+    const toks=[['U',404,127],['U',448,127],['L',404,88],['L',448,88]].map(([l,x,y])=>{const g=qzToken(svg,x,y,'#0b9a4a',l,18);g._role=l;qzFree(svg,g,()=>qzReady(toks.every(t=>t._moved)));return g;});
+    return ()=>{ const U=toks.filter(t=>t._role==='U'), L=toks.filter(t=>t._role==='L');
+      const uOk=U.every(t=>t._y>215&&t._y<440&&t._x>400&&t._x<780);
+      const lOk=L.every(t=>Math.abs(t._y-150)<45&&Math.abs(t._x-550)>30&&Math.abs(t._x-550)<130)&&(L[0]._x-550)*(L[1]._x-550)<0;
+      return uOk&&lOk; };
+  }}];
 const QZ={list:[],i:0,score:0,res:[],timer:null,left:15,locked:false,secs:15,mode:'moeilijk'};
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function quizNorm(t){return (' '+String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ')+' ');}
@@ -2687,15 +2753,59 @@ function startQuiz(mode){
   quizShow();
 }
 function closeQuiz(){ clearInterval(QZ.timer); const ov=$('quiz'); if(ov) ov.remove(); document.body.classList.remove('quizopen'); miniRun++; }
+
+/* nieuwe vraagsoorten: slepen, invullen, tikken, volgorde */
+const QZNS='http://www.w3.org/2000/svg';
+function qzEl(t,a,p){const e=document.createElementNS(QZNS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function qzSvg(box,vb){const svg=qzEl('svg',{viewBox:vb,class:'qzsvg'});box.appendChild(svg);
+  qzEl('rect',{x:0,y:0,width:1100,height:740,fill:'#1d5f8a'},svg);qzEl('rect',{x:60,y:135,width:980,height:600,fill:'#2470a0'},svg);
+  qzEl('path',{d:'M140,135 Q140,520 550,520 Q960,520 960,135',fill:'#2b7cb0',stroke:'#fff','stroke-width':4},svg);
+  qzEl('line',{x1:60,y1:135,x2:1040,y2:135,stroke:'#fff','stroke-width':4},svg);
+  qzEl('rect',{x:482.5,y:80,width:135,height:55,fill:'#1a4f73',stroke:'#fff','stroke-width':5},svg);
+  qzLabel(svg,550,50,'DOEL','#fff',22); return svg;}
+function qzToken(svg,x,y,c,l,rr=22){const g=qzEl('g',{transform:`translate(${x},${y})`},svg);qzEl('circle',{r:rr,fill:c,stroke:'#fff','stroke-width':3},g);
+  const t=qzEl('text',{'text-anchor':'middle','dominant-baseline':'central',fill:'#fff','font-size':rr>20?20:16,'font-weight':800},g);t.textContent=l;g._x=g._hx=x;g._y=g._hy=y;return g;}
+function qzLabel(svg,x,y,txt,c='#ffe14d',sz=22){const t=qzEl('text',{x,y,'text-anchor':'middle',fill:c,'font-size':sz,'font-weight':800,stroke:'#0006','stroke-width':4,'paint-order':'stroke'},svg);t.textContent=txt;return t;}
+function qzPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse());}
+function qzReady(on){const b=$('qzCheck');if(b)b.disabled=!on;}
+function qzDrag(svg,g,spots,onDrop){ g.classList.add('qztok');
+  const put=(x,y)=>{g.setAttribute('transform',`translate(${x},${y})`);g._x=x;g._y=y;};
+  g.addEventListener('pointerdown',e=>{ if(QZ.locked) return; e.preventDefault(); svg.appendChild(g);
+    const mv=ev=>{const p=qzPt(svg,ev);put(p.x,p.y);};
+    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
+      let best=null,bd=1e9; spots.forEach(p=>{const d=Math.hypot(p.x-g._x,p.y-g._y); if(d<bd){bd=d;best=p;}});
+      spots.forEach(p=>{if(p.tok===g)p.tok=null;});
+      if(best&&bd<45){ if(best.tok){const o=best.tok;o.setAttribute('transform',`translate(${o._hx},${o._hy})`);o._x=o._hx;o._y=o._hy;} best.tok=g; put(best.x,best.y); }
+      else put(g._hx,g._hy);
+      onDrop&&onDrop(); };
+    window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); }); }
+function qzFree(svg,g,onDrop){ g.classList.add('qztok');
+  g.addEventListener('pointerdown',e=>{ if(QZ.locked) return; e.preventDefault(); svg.appendChild(g);
+    const mv=ev=>{const p=qzPt(svg,ev);g.setAttribute('transform',`translate(${p.x},${p.y})`);g._x=p.x;g._y=p.y;g._moved=true;};
+    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);onDrop&&onDrop();};
+    window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); }); }
+function qzGap(box,text,answers,bank){ const vals=answers.map(()=>null);
+  const p=document.createElement('div');p.className='qzgap';box.appendChild(p);const b=document.createElement('div');b.className='qzbank';box.appendChild(b);
+  const draw=()=>{ p.innerHTML=text.replace(/\{(\d)\}/g,(m,i)=>`<button class="qzblank${vals[i]?'':' empty'}" data-i="${i}">${vals[i]||'......'}</button>`);
+    p.querySelectorAll('.qzblank').forEach(x=>x.onclick=()=>{ if(QZ.locked) return; vals[x.dataset.i]=null; draw(); });
+    b.innerHTML=''; bank.forEach(w=>{const c=document.createElement('button');c.className='qzchip'+(vals.includes(w)?' used':'');c.textContent=w;
+      c.onclick=()=>{ if(QZ.locked||vals.includes(w)) return; const k=vals.indexOf(null); if(k<0) return; vals[k]=w; draw(); }; b.appendChild(c);});
+    qzReady(vals.every(v=>v)); };
+  draw(); return ()=>vals.every((v,i)=>v===answers[i]); }
+function qzOrder(box,items,good){ let pick=[]; const w=document.createElement('div');w.className='qzorder';box.appendChild(w);
+  const draw=()=>{ w.innerHTML=''; items.forEach((t,i)=>{const b=document.createElement('button');const n=pick.indexOf(i);b.className=n>=0?'set':'';
+    b.innerHTML=`<span class="num">${n>=0?n+1:''}</span>`; b.appendChild(document.createTextNode(t));
+    b.onclick=()=>{ if(QZ.locked) return; if(n>=0) pick=[]; else pick.push(i); draw(); qzReady(pick.length===items.length); }; w.appendChild(b);}); };
+  draw(); return ()=>pick.join()===good.join(); }
 function quizShow(){
-  clearInterval(QZ.timer); QZ.locked=false; QZ.left=QZ.secs;
-  const q=QZ.list[QZ.i], ov=$('quiz');
+  clearInterval(QZ.timer); QZ.locked=false;
+  const q=QZ.list[QZ.i], ov=$('quiz'); const SECS=QZ.secs+(q.extra||0); QZ.left=SECS;
   let media='';
   if(q.img&&IMGS[q.img]) media=`<img class="qimg" src="${IMGS[q.img]}" alt="">`;
   else if(q.blok) media=BLOK_ANIM;
   else if(q.media) media='<div class="minihost qmini"></div>';
   ov.innerHTML=`<div class="qwrap"><div class="qtop"><b>Quiz</b><span>Vraag ${QZ.i+1} van ${QZ.list.length}</span><button class="qx" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="qtimer"><i id="qbar"></i><span id="qsec">${QZ.secs}</span></div>
+    <div class="qtimer"><i id="qbar"></i><span id="qsec">${SECS}</span></div>
     <div class="qcard"><h2 class="qq"></h2>${media}<div class="qans"></div><div class="qfb" id="qfb"></div></div></div>`;
   ov.querySelector('.qq').textContent=q.q;
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
@@ -2703,6 +2813,10 @@ function quizShow(){
   const box=ov.querySelector('.qans');
   if(q.type==='mc'){
     q.order.forEach(oi=>{ const b=document.createElement('button'); b.className='qopt'; b.textContent=q.opts[oi]; b.addEventListener('click',()=>quizAnswer(Array.isArray(q.a)?q.a.includes(oi):oi===q.a,b)); box.appendChild(b); });
+  }else if(q.build){
+    if(q.hint){const h=document.createElement('p');h.className='qzhint';h.textContent=q.hint;box.appendChild(h);}
+    const chk=q.build(box); const cb=document.createElement('button'); cb.id='qzCheck'; cb.className='primary qzcheck'; cb.textContent='Controleer'; cb.disabled=true;
+    cb.addEventListener('click',()=>{ cb.remove(); quizAnswer(!!chk(),null); }); box.appendChild(cb);
   }else{
     box.innerHTML='<form class="qopen"><input id="qin" autocomplete="off" placeholder="Typ je antwoord"><button class="primary" type="submit">Antwoord</button></form>';
     const inp=box.querySelector('#qin'); setTimeout(()=>inp.focus(),50);
@@ -2710,9 +2824,10 @@ function quizShow(){
       const good=q.ok.some(k=>t.includes(k))&&!(q.no||[]).some(k=>t.includes(k)); quizAnswer(good,null,inp.value);});
   }
   const t0=Date.now();
-  QZ.timer=setInterval(()=>{ const left=Math.max(0,QZ.secs-(Date.now()-t0)/1000); QZ.left=left; const bar=$('qbar'); if(bar){bar.style.width=(left/QZ.secs*100)+'%'; bar.classList.toggle('low',left<5);} const sec=$('qsec'); if(sec) sec.textContent=Math.ceil(left); if(left<=0){ clearInterval(QZ.timer); quizAnswer(false,null,null,true);} },100);
+  QZ.timer=setInterval(()=>{ const left=Math.max(0,SECS-(Date.now()-t0)/1000); QZ.left=left; const bar=$('qbar'); if(bar){bar.style.width=(left/SECS*100)+'%'; bar.classList.toggle('low',left<5);} const sec=$('qsec'); if(sec) sec.textContent=Math.ceil(left); if(left<=0){ clearInterval(QZ.timer); quizAnswer(false,null,null,true);} },100);
 }
 function quizRight(q){
+  if(q.short) return {short:q.short,rest:q.ans||''};
   let short=q.type==='mc'?[].concat(q.a).map(i=>q.opts[i]).join(' of '):String(q.ans||q.ok[0]).split(/[:.!]/)[0].trim();
   let rest=q.ans||'';
   if(rest.toLowerCase().startsWith(short.toLowerCase())) rest=rest.slice(short.length).replace(/^[\s:.,!]+/,'');
@@ -2731,7 +2846,7 @@ function quizAnswer(good,btn,typed,timeout){
   QZ.res.push({q:q.q,good,right,short,rest});
   try{logQuiz(q.id+': '+q.q.slice(0,60),good);}catch(e){}
   if(q.type==='mc'){ ov.querySelectorAll('.qopt').forEach(b=>{ b.disabled=true; const oi=q.opts.indexOf(b.textContent); if(Array.isArray(q.a)?q.a.includes(oi):oi===q.a) b.classList.add('ok'); }); if(btn&&!good) btn.classList.add('bad'); }
-  else { const i=ov.querySelector('#qin'); if(i) i.disabled=true; }
+  else { const i=ov.querySelector('#qin'); if(i) i.disabled=true; const c=ov.querySelector('#qzCheck'); if(c) c.remove(); }
   const fb=$('qfb');
   fb.className='qfb '+(good?'good':'bad');
   fb.innerHTML=`<div class="qverdict">${good?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> Goed!':timeout?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 3"/></svg> De tijd is op':'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 .01 0M9 9l6 6M15 9l-6 6"/></svg> Helaas'}</div>${good?'':'<div class="qright">Goed antwoord: <b></b></div>'}${rest?'<div class="qexp"></div>':''}${q.ansImg&&IMGS[q.ansImg]?'<img class="qansimg" src="'+IMGS[q.ansImg]+'" alt="">':''}<button class="primary qnext">${QZ.i<QZ.list.length-1?'Volgende vraag <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>':'Bekijk je score'}</button>`;
@@ -2764,16 +2879,16 @@ function showQuizList(){
   let ov=$('quizAll'); if(ov) ov.remove();
   ov=document.createElement('div'); ov.id='quizAll';
   const media=q=>q.img?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h4l2-3h4l2 3h4v12H4zM12 10.5a3.5 3.5 0 1 0 .01 0"/></svg> Foto':q.blok?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v12H3zM8 21h8M12 17v4"/></svg> Blok-animatie':q.media?'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3l-7 13c-1.2 2.2-3.5 2.8-4.5 1.8s.2-2.6 2-2.6M17.5 17a2 2 0 1 0 .01 0"/></svg> Veld/animatie':'';
-  ov.innerHTML=`<div class="qawrap"><div class="qatop"><b>Alle quizvragen (${QUIZ.length})</b><span>Per ronde krijg je er 10 willekeurig. Makkelijk 30 s, moeilijk 15 s.</span><button class="qx" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol class="qalist"></ol></div>`;
+  ov.innerHTML=`<div class="qawrap"><div class="qatop"><b>Alle quizvragen (${QUIZ.length})</b><span>Per ronde krijg je er 10 willekeurig. Makkelijk 30 s, moeilijk 15 s (sleep- en puzzelvragen krijgen extra tijd).</span><button class="qx" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><ol class="qalist"></ol></div>`;
   const ol=ov.querySelector('.qalist');
   QUIZ.forEach(q=>{ const li=document.createElement('li');
     const goodIdx=[].concat(q.a!=null?q.a:[]);
-    li.innerHTML=`<div class="qahead"><span class="qatype">${q.type==='mc'?'Meerkeuze':'Open'}</span><span class="qamedia">${media(q)}</span></div><div class="qaq"></div>${q.img&&IMGS[q.img]?`<img src="${IMGS[q.img]}" alt="">`:''}<ul class="qaopts"></ul><div class="qaans"></div>`;
+    li.innerHTML=`<div class="qahead"><span class="qatype">${({mc:'Meerkeuze',open:'Open',drag:'Sleepvraag',gap:'Ontbrekende woorden',tap:'Tik op het veld',order:'Volgorde'})[q.type]||'Open'}</span><span class="qamedia">${media(q)}</span></div><div class="qaq"></div>${q.img&&IMGS[q.img]?`<img src="${IMGS[q.img]}" alt="">`:''}<ul class="qaopts"></ul><div class="qaans"></div>`;
     li.querySelector('.qaq').textContent=q.id+'. '+q.q;
     const ul=li.querySelector('.qaopts');
     if(q.type==='mc') q.opts.forEach((o,i)=>{const x=document.createElement('li'); x.textContent=(goodIdx.includes(i)?'✓ ':'')+o; if(goodIdx.includes(i)) x.className='ok'; ul.appendChild(x);});
-    else { const x=document.createElement('li'); x.className='ok'; x.textContent='Goed als het antwoord bevat: '+q.ok.join(', ')+((q.no||[]).length?' (maar niet: '+q.no.join(', ').trim()+')':''); ul.appendChild(x); }
-    const goodTxt=q.type==='mc'?goodIdx.map(i=>q.opts[i]).join(' of '):(q.ans||q.ok.join(', '));
+    else if(q.ok){ const x=document.createElement('li'); x.className='ok'; x.textContent='Goed als het antwoord bevat: '+q.ok.join(', ')+((q.no||[]).length?' (maar niet: '+q.no.join(', ').trim()+')':''); ul.appendChild(x); }
+    const goodTxt=q.short||(q.type==='mc'?goodIdx.map(i=>q.opts[i]).join(' of '):(q.ans||q.ok.join(', ')));
     li.querySelector('.qaans').innerHTML='<div class="qagood"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> Goed antwoord: <b></b></div>'+(q.ans?'<div class="qaexp"></div>':'');
     li.querySelector('.qagood b').textContent=goodTxt; if(q.ans) li.querySelector('.qaexp').textContent='Uitleg na het antwoord: '+q.ans;
     ol.appendChild(li); });
