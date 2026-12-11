@@ -221,6 +221,20 @@
   .ptbody{display:none;font-size:14px;line-height:1.5;color:#33404d;padding:0 0 10px 20px;white-space:pre-wrap}
   li.open .ptbody{display:block}
   .ptempty{font-size:13px;color:var(--muted);padding:4px 0}
+  .lcard{display:flex;flex-direction:column;gap:8px}
+  .ltop{display:flex;align-items:center;gap:8px}
+  .lnum{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+  .lmeta{font-size:13px;color:var(--muted);font-weight:600}
+  .ldots{margin-left:auto;display:flex;gap:6px}
+  .ldot{width:11px;height:11px;padding:0;border-radius:50%;border:2px solid #9fb6c8;background:#fff}
+  .ldot.an{border-color:#E8502A}
+  .ldot.on{background:var(--accent);border-color:var(--accent)}
+  .ltitle{margin:2px 0 0;font-size:19px}
+  .ltext{font-size:15px;line-height:1.55;color:#33404d;white-space:pre-wrap}
+  .lanim{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff4ef;border:1px solid #f6c9b8;border-radius:8px;padding:7px 10px;font-size:13px;color:#8a3a1d}
+  .lanim button{font-size:12px;padding:4px 9px}
+  .lnav{display:flex;gap:8px;margin-top:4px}
+  .lnav button{flex:1;padding:10px;font-size:15px;font-weight:700;border-radius:10px}
   .pteditor{display:none}
   #vPointsBox.editing .ptlist{display:none}
   #vPointsBox.editing .pteditor{display:block}
@@ -287,6 +301,13 @@
     body.rotfield svg#svg{max-height:74vh;width:auto;margin:0 auto}
     .legend{display:none}
     body.m-viewer #vDrawBox, body.m-viewer #vMoveBox{display:none !important}
+    /* uitleg als vaste kaart onderin beeld, het veld blijft erboven zichtbaar */
+    body.m-viewer:not(.catmode):not(.tipmode) #vPointsBox{position:fixed;left:0;right:0;bottom:0;z-index:25;max-height:44vh;overflow:auto;margin:0;border-radius:16px 16px 0 0;border:none;border-top:3px solid var(--accent);box-shadow:0 -8px 24px #0003;background:#fff;padding:10px 14px 14px}
+    body.m-viewer:not(.catmode):not(.tipmode){padding-bottom:46vh}
+    body.m-viewer.rotfield svg#svg{max-height:50vh}
+    body.m-viewer:not(.catmode):not(.tipmode) #upBtn, body.m-viewer:not(.catmode):not(.tipmode) #dzBtn{display:none}
+    body.m-viewer .stepTag{display:none}
+    .ltitle{font-size:18px}
     body.m-viewer svg#svg{touch-action:pan-y}
     .stepbar{gap:6px;padding:8px}
     .stepbar .val, .sblbl{display:none}
@@ -503,7 +524,7 @@
   <aside id="vSide">
     <div class="vbox" id="vPointsBox">
       <div class="pthd"><h4>Uitleg</h4><button id="ptEdit" class="ptedit">✎ Bewerken</button></div>
-      <ul id="ptList" class="ptlist"></ul>
+      <div id="ptList" class="ptlist"></div>
       <div id="ptEditor" class="pteditor"></div>
     </div>
 
@@ -1638,9 +1659,9 @@ function showView(tb){
   $('title').value=board.title||''; $('sub').value=board.sub||''; $('notes').value=board.notes||'';
   drawField(board.view||'full'); fillFormSelects(); setSliders(); render(); updateViewerCtl();
 }
-function showItem(it){
-  vItems.forEach(x=>x.btn&&x.btn.classList.toggle('cur',x===it)); vCur=it;
-  ptEditing=false; renderPoints();
+function showItem(it,keep){
+  vItems.forEach(x=>x.btn&&x.btn.classList.toggle('cur',x===it)); vCur=it; fieldIsAnim=false;
+  if(!keep){ptEditing=false; lessonIdx=0; renderPoints();}
   document.body.classList.toggle('tipmode',!!it&&it.kind==='tip');
   if(it&&it.kind==='tip'){
     stopPlay(); $('tipTitle').textContent=it.name;
@@ -1717,15 +1738,21 @@ function renderPoints(){
   const pts=getPoints(vCur);
   if(!ptEditing){
     list.innerHTML='';
-    if(!pts.length){list.innerHTML='<li class="ptempty">'+(vCur?'Nog geen uitleg bij dit onderdeel.':'')+'</li>';return;}
-    pts.forEach((p,pi)=>{
-      const li=document.createElement('li');
-      li.innerHTML=`<div class="pthead"><button class="ptt"><span class="ptnum">${pi+1}</span><span style="flex:1">${escapeHtml(p.t||'')}</span><span class="arr">▶</span></button>${p.anim&&findAnim(p.anim)?'<button class="ptplay" title="Speel de animatie af">▶ Afspelen</button>':''}</div><div class="ptbody"></div>`;
-      li.querySelector('.ptbody').textContent=p.x||'';
-      li.querySelector('.ptt').addEventListener('click',()=>li.classList.toggle('open'));
-      const pl=li.querySelector('.ptplay'); if(pl) pl.addEventListener('click',()=>playLinked(p.anim));
-      list.appendChild(li);
-    });
+    if(!pts.length){list.innerHTML='<div class="ptempty">'+(vCur?'Nog geen uitleg bij dit onderdeel.':'')+'</div>';return;}
+    lessonIdx=Math.max(0,Math.min(pts.length-1,lessonIdx));
+    const p=pts[lessonIdx], n=pts.length, hasAnim=p.anim&&findAnim(p.anim);
+    const c=document.createElement('div'); c.className='lcard';
+    c.innerHTML=`<div class="ltop"><span class="lnum">${lessonIdx+1}</span><span class="lmeta">Stap ${lessonIdx+1} van ${n}</span>
+        <span class="ldots">${pts.map((q,i)=>`<button class="ldot${i===lessonIdx?' on':''}${q.anim?' an':''}" data-i="${i}" title="${escapeHtml(q.t||('Stap '+(i+1)))}"></button>`).join('')}</span></div>
+      <h3 class="ltitle"></h3><div class="ltext"></div>
+      ${hasAnim?'<div class="lanim"><span>🎬 De animatie speelt op het veld</span><button class="lreplay">↺ Opnieuw</button></div>':''}
+      <div class="lnav"><button class="lprev"${lessonIdx===0?' disabled':''}>◀ Vorige</button><button class="primary lnext">${lessonIdx<n-1?'Volgende ▶':'↺ Naar stap 1'}</button></div>`;
+    c.querySelector('.ltitle').textContent=p.t||''; c.querySelector('.ltext').textContent=p.x||'';
+    c.querySelectorAll('.ldot').forEach(b=>b.addEventListener('click',()=>goLesson(+b.dataset.i)));
+    c.querySelector('.lprev').addEventListener('click',()=>goLesson(lessonIdx-1));
+    c.querySelector('.lnext').addEventListener('click',()=>goLesson(lessonIdx<n-1?lessonIdx+1:0));
+    const rp=c.querySelector('.lreplay'); if(rp) rp.addEventListener('click',()=>playLinked(p.anim));
+    list.appendChild(c);
     return;
   }
   // bewerken
@@ -1749,16 +1776,36 @@ function renderPoints(){
   ed.appendChild(add);
 }
 $('ptEdit').addEventListener('click',()=>{ptEditing=!ptEditing;renderPoints();});
+// uitleg stap voor stap: bij een stap met animatie speelt die op het veld, anders staat de opstelling er
+var lessonIdx=0, fieldIsAnim=false;
+function goLesson(i){
+  const pts=getPoints(vCur); if(!pts.length) return;
+  lessonIdx=Math.max(0,Math.min(pts.length-1,i));
+  const p=pts[lessonIdx];
+  stopPlay();
+  if(p.anim&&findAnim(p.anim)) playLinked(p.anim);
+  else if(fieldIsAnim) showItem(vCur,true);
+  renderPoints();
+}
+// op de telefoon staat de uitleg direct onder het veld, op de laptop rechts ernaast
+function placePoints(){
+  const box=$('vPointsBox');
+  if(MQ_PHONE.matches){const cap=$('captionView'); if(box.previousElementSibling!==cap) cap.after(box);}
+  else{const side=$('vSide'); if(box.parentNode!==side) side.prepend(box);}
+}
+placePoints();
+MQ_PHONE.addEventListener&&MQ_PHONE.addEventListener('change',placePoints);
 function playLinked(ref){
-  const f=findAnim(ref); if(!f) return;
+  const f=findAnim(ref); if(!f) return; fieldIsAnim=true;
   const a=JSON.parse(JSON.stringify(f.board.anims[f.ai]));
   const tb={...tempBoard(a.name||'Animatie'),sub:(vCur?formLabel(vCur.name)+' · ':'')+'animatie',view:f.board.view||'full',sticks:f.board.sticks!==false,explain:JSON.parse(JSON.stringify(f.board.explain||{})),anims:[a],ai:0};
   showView(tb); if(board.steps.length>1) setTimeout(()=>play(),300);
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-11-27.4';
+const APP_VERSION='2026-12-11.1';
 const CHANGELOG=[
+  {v:'2026-12-11.1',d:'11 dec',t:'Uitleg stap voor stap: per stap een kaart met Vorige en Volgende, de animatie speelt vanzelf op het veld. Op de telefoon staat de uitleg direct onder het veld'},
   {v:'2026-11-27.4',d:'27 nov',t:'Alleen de verdedigers (groen) volgen de bal met een platte stick, ook in de press-animatie Schuif mee. Aanvallers houden hun stick rechtop'},
   {v:'2026-11-27.3',d:'27 nov',t:'Strafcorner: nieuwe animatie Verdedigend simpel (keeper blijft). In alle strafcorneranimaties liggen de sticks plat, haaks op de bal, en volgen ze de bal'},
   {v:'2026-11-27.2',d:'27 nov',t:'Strafcorner: animaties Afschuiven naar 2 en Push van 5'},
