@@ -263,6 +263,17 @@
   .tipview h2{margin:0 0 12px}
   .tipview p{font-size:16px;line-height:1.6}
   body.tipmode .sheet{display:none !important}
+  #catNote{position:fixed;inset:0;z-index:200;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  #catNote .cnbox{background:#fff;border-radius:16px;max-width:420px;width:100%;padding:22px 22px 18px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  #catNote .cnic{font-size:34px}
+  #catNote p{font-size:17px;font-weight:600;margin:8px 0 16px;color:#1b2733}
+  #catNote .cnchk{display:inline-flex;align-items:center;gap:10px;font-size:17px;padding:10px 16px;border:2px solid #d5dbe3;border-radius:12px;cursor:pointer}
+  #catNote .cnchk input{width:22px;height:22px}
+  #catNote .cnhint{font-size:13px;color:#6b7785;margin:8px 0 12px}
+  #catNote #cnClose{background:none;border:none;color:#1b5e8c;font-size:15px;cursor:pointer;text-decoration:underline}
+  .tipview .catnote{background:#fff4d6;border:1px solid #f0c14d;border-radius:10px;padding:10px 12px;font-weight:600}
+  .tipview .tiplist li{margin:8px 0;line-height:1.45}
+  .tipview .tipsrc{font-size:13px;color:#6b7785}
   body.tipmode #vMoveBox, body.tipmode #vPresent{display:none}
   body.m-viewer.tipmode .tipview{display:block}
   .vlist{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -1564,6 +1575,10 @@ const TIPS=[
   {name:'Wat te doen onder druk',text:''},
   {name:'Wat is blok zetten',text:''},
 ];
+// shoot-out (O10): teksten als kaart
+const SHOOT_TIPS=[{name:'Shoot-out: de regels',text:'<p class="catnote">Let op: de shoot-out na een overtreding komt alleen bij de O10 voor, en soms bij toernooien in andere categorieën.</p><ul class="tiplist"><li><b>Startplek van de nemer:</b> hij begint op de middenlijn en vertrekt zodra de speelbegeleider fluit.</li><li><b>Hoeveel tijd hij heeft:</b> er is geen tijdslimiet. In de praktijk heeft hij zo lang als de verdedigers nodig hebben om hem in te halen.</li><li><b>Startplek van de verdedigers:</b> op het fluitsignaal staan alle spelers, behalve de keeper en de nemer, in de cirkel van de aanvallende partij. Na de start mogen ze uit die cirkel komen en meedoen. Ze sprinten dus vanaf de andere kant van de zaal achter de nemer aan.</li></ul><p class="tipsrc">Bron: <a href="https://media.static-hw.nl/media/6ea7a962-31d3-48b4-abb3-ff2cd1bddb82/speelregels_-zaal_10-okt2025-1.pdf" target="_blank" rel="noopener">KNHB speelregels zaal (okt 2025)</a></p>'}];
+// waarschuwing bij openen categorie (coach), met vinkje 'Ik begrijp het' (opgeslagen)
+const CAT_NOTE={shootout:'Let op: de shoot-out komt alleen bij de O10 voor. Bij toernooien kan hij ook in andere categorieën voorkomen.',strafcorner:'Let op: de strafcorner is voor de O10 niet relevant.'};
 const FORM_LEVELS={
   'Dobbelsteen 5':['beginner','gemiddeld','gevorderd'],
   'Huisje':['beginner','gemiddeld','gevorderd'],
@@ -1647,6 +1662,7 @@ async function enterViewer(){
   Object.keys(FORM).forEach(n=>{ if((FORM_LEVELS[n]||ALL_LV).includes(lv)) [].concat(FORM_CAT[n]||'opbouw').forEach(c=>vItems.push({kind:'form',name:n,cat:c})); });
   Object.keys(CORNER_FORM).forEach(n=>{ if((CORNER_LEVELS[n]||ALL_LV).includes(lv)) vItems.push({kind:'corner',name:n,cat:'strafcorner'}); });
   TIPS.forEach(t=>vItems.push({kind:'tip',name:t.name,text:t.text,cat:'tips'}));
+  SHOOT_TIPS.forEach(t=>vItems.push({kind:'tip',name:t.name,text:t.text,cat:'shootout'}));
   const box=(id,title,kind)=>{
     const el2=$(id); el2.innerHTML=`<span class="lbl">${title}</span>`;
     const its=vItems.filter(x=>x.kind===kind);
@@ -1680,10 +1696,23 @@ function showCat(k){
   const ord={form:0,pattern:1,corner:2,anim:3,tip:4};
   const first={verdediging:'Dobbelsteen 5',opbouw:'Huisje'}[k];
   const its=vItems.filter(x=>x.cat===k).sort((a,b)=>((b.kind==='form'&&b.name===first)-(a.kind==='form'&&a.name===first))||(ord[a.kind]-ord[b.kind]));
-  if(!its.length){box.insertAdjacentHTML('beforeend',(k==='shootout'||k==='omschakelen')?'<span class="empty">Dit onderdeel is nog in ontwikkeling.</span>':'<span class="empty">Nog niets voor jouw niveau in deze categorie.</span>');}
+  if(!its.length){box.insertAdjacentHTML('beforeend',(k==='omschakelen')?'<span class="empty">Dit onderdeel is nog in ontwikkeling.</span>':'<span class="empty">Nog niets voor jouw niveau in deze categorie.</span>');}
   const kindLbl={anim:'Animatie',pattern:'Patroon',form:'Opstelling',corner:'Strafcorner',tip:'Tip'};
   its.forEach(it=>{const b=document.createElement('button');b.className='vitem';b.textContent=formLabel(it.name);b.title=kindLbl[it.kind]||'';b.addEventListener('click',()=>showItem(it));it.btn=b;box.appendChild(b);});
   showItem(its[0]||null);
+  showCatNote(k);
+}
+function showCatNote(k){
+  const txt=CAT_NOTE[k]; if(!txt) return;
+  const key='zh-catnote-'+k; try{if(localStorage.getItem(key)==='1')return;}catch(e){}
+  let ov=$('catNote'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='catNote';
+  ov.innerHTML=`<div class="cnbox"><div class="cnic">⚠️</div><p>${txt}</p><label class="cnchk"><input type="checkbox" id="cnOk"> Ik begrijp het</label><div class="cnhint">Vink aan en je krijgt deze melding op dit apparaat niet meer.</div><button id="cnClose">Sluiten</button></div>`;
+  document.body.appendChild(ov);
+  const close=()=>ov.remove();
+  ov.querySelector('#cnOk').addEventListener('change',e=>{if(e.target.checked){try{localStorage.setItem(key,'1');}catch(_){} setTimeout(close,250);}});
+  ov.querySelector('#cnClose').addEventListener('click',close);
+  ov.addEventListener('click',e=>{if(e.target===ov)close();});
 }
 function tempBoard(title){return {id:'_view',title,sub:'',notes:'',view:'full',sticks:true,explain:{},anims:[{id:'v',name:title,steps:[{caption:'',objs:[]}],speed:1.5,pause:0.8}],ai:0};}
 function showView(tb){
@@ -1835,8 +1864,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.4';
+const APP_VERSION='2026-12-11.5';
 const CHANGELOG=[
+  {v:'2026-12-11.5',d:'11 dec',t:'Shoot-out: regels (nemer, tijd, verdedigers) met bron. Melding bij Shoot-out (alleen O10, soms toernooien) en Strafcorner (niet voor O10), met vinkje Ik begrijp het'},
   {v:'2026-12-11.4',d:'11 dec',t:'Nieuw onderdeel Omschakelen in het menu. Press: uitlegstap 6 Eén geheel, hoog aan de balk. De back aan de balkant staat nu in alle press-animaties hoger, dicht bij de voorste drie'},
   {v:'2026-12-11.3',d:'11 dec',t:'Animaties haperen niet meer bij wisselen van uitlegstap. Sticks op de telefoon staan nu net als op de laptop ten opzichte van het veld'},
   {v:'2026-12-11.2',d:'11 dec',t:'Press: 3 houdt een driehoek met 4 en 5. Nieuwe uitlegstappen 4 (driehoek, met gekleurd vlak) en 5 (balkant en hulpkant), elk met animatie'},
