@@ -466,6 +466,32 @@
   }
   .lmore{display:none}
 
+
+  /* coachbord op de telefoon: veld bovenaan, vaste werkbalk onderaan */
+  #mTools{display:none}
+  @media (max-width:700px){
+    body.m-coach .wrap{display:flex;flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+    body.m-coach #modeBar{order:-3}
+    body.m-coach #sheet{order:-2;padding:8px;margin-bottom:10px}
+    body.m-coach .sheetHead .sub{display:none}
+    body.m-coach .sheetHead{margin-bottom:4px;gap:8px}
+    body.m-coach .sheetHead .logo{width:26px}
+    body.m-coach .title{font-size:16px}
+    body.m-coach:not(.mmore) #drawBar{display:none}
+    body.m-coach.rotfield svg#svg{max-height:calc(100dvh - 205px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:300px}
+    body.m-coach svg#svg{touch-action:pan-y}
+    body.m-coach.tdraw svg#svg{touch-action:none}
+    body.m-coach #tokens g{touch-action:none}
+    body.m-coach #mTools{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:400;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+      background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px #0001;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+    body.m-coach.fieldfs #mTools, body.m-coach.quizopen #mTools{display:none}
+    #mTools button{flex:1 0 auto;min-width:44px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 3px 5px;font-size:10.5px;line-height:1;border-radius:10px}
+    #mTools button .i{width:18px;height:18px}
+    #mTools .mdot{display:block;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0003}
+    #mTools button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+    #mTools #mDel:disabled{opacity:.4}
+    body.m-coach.mmore #mMore{background:#e8efe9}
+  }
   .svgwrap{position:relative}
   .ffopen{display:none;position:absolute;top:8px;right:8px;z-index:5;width:40px;height:40px;border-radius:10px;border:none;background:rgba(255,255,255,.92);font-size:22px;line-height:40px;padding:0;cursor:pointer;box-shadow:0 2px 8px #0003}
   body.m-viewer:not(.tipmode):not(.catmode) .ffopen, body.m-coach .ffopen{display:block}
@@ -714,6 +740,9 @@
   </div>
 
 
+  <!-- telefoon: vaste werkbalk coachbord -->
+  <div id="mTools"><button data-tool="move"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg><span>Schuif</span></button><button data-tool="red"><i class="mdot" style="background:var(--red)"></i><span>Rood</span></button><button data-tool="green"><i class="mdot" style="background:var(--green)"></i><span>Groen</span></button><button data-tool="k1"><i class="mdot" style="background:var(--k1)"></i><span>Keeper</span></button><button data-tool="ball"><i class="mdot" style="background:#fff;width:11px;height:11px;border:1px solid #888"></i><span>Bal</span></button><button data-tool="run"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c3-5 6 3 9-1s4-3 6-1M17 10l3 3-3 3"/></svg><span>Loop</span></button><button data-tool="pass"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3M9 12h3M15 12h5M17 9l3 3-3 3"/></svg><span>Pass</span></button><button data-tool="pen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg><span>Teken</span></button><button id="mDel"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 13h8l1-13M9 7V4h6v3"/></svg><span>Wis</span></button><button id="mMore"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Meer</span></button></div>
+
   <!-- opslaan -->
   <div class="bar store">
     <div class="grp">
@@ -728,7 +757,7 @@
   </div>
 
   <!-- tekenen -->
-  <div class="bar">
+  <div class="bar" id="drawBar">
     <div class="grp">
       <span class="lbl">Veld</span>
       <select id="view"><option value="full">Heel veld</option><option value="corner">Strafcorner</option></select>
@@ -1210,6 +1239,7 @@ function select(id,silent){
   els.forEach(r=>r.g.classList.remove('sel'));
   selectedId=id;
   const o=id&&findObj(id);
+  {const md=document.getElementById('mDel'); if(md) md.disabled=!(o);}
   if(!o){inp.disabled=true;inp.value='';delBtn.disabled=true;$('labelLbl').textContent='Label';inp.maxLength=3;inp.size=3;return;}
   els.get(id).g.classList.add('sel'); delBtn.disabled=false;
   const isText=o.type==='text';
@@ -1242,7 +1272,7 @@ function stickTf(type,sa){
 function upright(t){if(ROT)t.setAttribute('transform','rotate(-90)');}
 MQ_PHONE.addEventListener&&MQ_PHONE.addEventListener('change',()=>{if(!board)return;drawField(VIEW);render();});
 const clampX=x=>Math.max(15,Math.min(VB[VIEW][0]-15,x)), clampY=y=>Math.max(15,Math.min(VB[VIEW][1]-15,y));
-let drag=null, drawing=null;
+let drag=null, drawing=null, pendingPlace=null;
 function startDrag(e,o){
   if(MODE==='viewer'&&MQ_PHONE.matches)return;
   if(animating)return;
@@ -1287,12 +1317,13 @@ svg.addEventListener('pointerdown',e=>{
     select(o.id); inp.focus(); inp.select(); return;
   }
   if(COLORS[tool]||tool==='ball'){
-    const label=tool==='ball'?'':(tool==='k1'||tool==='k2')?'K':nextNum(tool);
-    const o=addObj({id:uid(),type:tool,x:clampX(p.x),y:clampY(p.y),label}); select(o.id); return;
+    /* pas plaatsen bij loslaten zonder schuiven: zo zet je op de telefoon geen spelers neer als je wilt scrollen */
+    pendingPlace={x:p.x,y:p.y,cx:e.clientX,cy:e.clientY,pid:e.pointerId}; return;
   }
   select(null);
 });
 svg.addEventListener('pointermove',e=>{
+  if(pendingPlace&&Math.hypot(e.clientX-pendingPlace.cx,e.clientY-pendingPlace.cy)>10) pendingPlace=null;
   if(rot){const p=pt(e),o=rot.o;
     let a=Math.atan2(p.y-o.y,p.x-o.x)*180/Math.PI-STICK_BASE[o.type];
     a=((a+540)%360)-180; o.sa=Math.round(a); rot.moved=true;
@@ -1304,6 +1335,10 @@ svg.addEventListener('pointermove',e=>{
     else ghost.setAttribute('d',`M${drawing.x1},${drawing.y1} L${p.x},${p.y}`);}
 });
 function endPointer(e){
+  if(pendingPlace){const pp=pendingPlace; pendingPlace=null;
+    if(e.type==='pointerup'&&e.pointerId===pp.pid&&Math.hypot(e.clientX-pp.cx,e.clientY-pp.cy)<=10&&(COLORS[tool]||tool==='ball')){
+      const label=tool==='ball'?'':(tool==='k1'||tool==='k2')?'K':nextNum(tool);
+      const o=addObj({id:uid(),type:tool,x:clampX(pp.x),y:clampY(pp.y),label}); select(o.id);}}
   if(rot){if(rot.moved)markDirty();rot=null;}
   if(drag){if(drag.moved)markDirty();drag=null;}
   if(drawing){
@@ -1322,9 +1357,11 @@ svg.addEventListener('pointercancel',endPointer);
 
 /* ---------- toolbar ---------- */
 const toolBtns=[...document.querySelectorAll('[data-tool]')];
-function setTool(t){tool=t;toolBtns.forEach(b=>b.classList.toggle('on',b.dataset.tool===t));svg.style.cursor=(t==='move')?'default':'crosshair';}
+function setTool(t){tool=t;toolBtns.forEach(b=>b.classList.toggle('on',b.dataset.tool===t));document.body.classList.toggle('tdraw',['run','pass','line','pen','text'].includes(t));svg.style.cursor=(t==='move')?'default':'crosshair';}
 toolBtns.forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 setTool('red');
+$('mMore').addEventListener('click',()=>{const on=document.body.classList.toggle('mmore'); if(on) setTimeout(()=>$('drawBar').scrollIntoView({behavior:'smooth',block:'start'}),50);});
+$('mDel').addEventListener('click',()=>{ if(!$('del').disabled) $('del').click(); });
 
 const swatches=Object.entries(LINE_COLORS).map(([n,c])=>{
   const b=document.createElement('button'); b.className='sw'; b.title=n; b.style.background=c; b.dataset.c=c;
@@ -2009,6 +2046,7 @@ async function setMode(m){
     $('startLead').textContent=had?'Pas aan wie je bent en welk niveau je hebt.':'Vertel eerst wie je bent, dan laten we zien wat bij je past.';
     $('startGo').textContent=had?'Opslaan':'Verder';
   }
+  if(m==='coach'&&MQ_PHONE.matches){ setTool('move'); document.body.classList.remove('mmore'); }
   if(m==='viewer') await enterViewer();
   try{localStorage.setItem('zh-formaties-mode',m);}catch(e){}
 }
@@ -2436,8 +2474,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.69';
+const APP_VERSION='2026-12-11.70';
 const CHANGELOG=[
+  {v:'2026-12-11.70',d:'12 dec',t:'Coachbord op de telefoon: veld bovenaan, vaste werkbalk onderin, scrollen zet geen spelers meer neer (alleen een tik plaatst een speler), alle andere opties onder Meer'},
   {v:'2026-12-11.69',d:'12 dec',t:'Quiz: vraag over de bal van de grond aangepast (ja, maar alleen richting de goal). Aan het eind is soms Nando van Lunteren trots op je of moedigt hij je aan'},
   {v:'2026-12-11.68',d:'12 dec',t:'Quiz: sleepvragen werken nu ook op iPhone en iPad'},
   {v:'2026-12-11.67',d:'12 dec',t:'Af en toe een vraag of je feedback hebt (na de quiz of na 4 minuten), met de keuze Geen feedback'},
