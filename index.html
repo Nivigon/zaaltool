@@ -486,7 +486,9 @@
   #fbBtn{position:fixed;top:10px;right:12px;z-index:45;padding:7px 12px;border-radius:20px;border:1px solid #cfd7e0;background:#fff;font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 2px 8px #0001}
   body.m-viewer #modeBar, body.m-coach #modeBar, body.m-designer #modeBar{padding-right:120px}
   body.clean #fbBtn, body.fieldfs #fbBtn{display:none}
-  #fbModal{position:fixed;inset:0;z-index:320;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  #fbModal{position:fixed;inset:0;z-index:2000;background:rgba(10,25,40,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+  .fbaskrow{flex-wrap:wrap;gap:8px}
+  .fbaskrow button{flex:1 1 auto}
   #fbModal .fbbox{background:#fff;border-radius:16px;max-width:460px;width:100%;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
   #fbModal h3{margin:0 0 4px}
   #fbModal .fbsoort{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
@@ -2434,8 +2436,10 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.65';
+const APP_VERSION='2026-12-11.67';
 const CHANGELOG=[
+  {v:'2026-12-11.67',d:'12 dec',t:'Af en toe een vraag of je feedback hebt (na de quiz of na 4 minuten), met de keuze Geen feedback'},
+  {v:'2026-12-11.66',d:'12 dec',t:'Quiz-logging: per antwoord ook niveau, tijd en gekozen antwoord (anoniem), voor de quizanalyse'},
   {v:'2026-12-11.65',d:'12 dec',t:'Quiz: vraag hoek aanpassen als tikvraag met animaties (A, B, C), nieuwe vraag backhand push, uitleg bij alle vragen, sticks in de veldplaatjes en eerst even lezen voor de volgende vraag. Opbouw stap 6: midden duidelijker dicht'},
   {v:'2026-12-11.64',d:'12 dec',t:'Quiz: nieuwe sleepvraag eindpositie bij de verdedigende corner live, nu 31 vragen'},
   {v:'2026-12-11.63',d:'12 dec',t:'Quiz: voortgangsbalk Jouw zaalkennis op het eindscherm, met hoeveel vragen je nog niet goed hebt gehad'},
@@ -2610,7 +2614,7 @@ function curPart(){ if(!vCat) return MODE; let p=catLabel(vCat); if(vSub) p+=' /
 $('startGo').addEventListener('click',()=>ZT.log('start',profile.role,profile.level));
 document.addEventListener('change',e=>{ if(e.target&&e.target.id==='cnOk'&&e.target.checked) ZT.log('o10-melding gelezen',catLabel(vCat),''); });
 // quiz: aanroepen zodra de quiz klaar is
-function logQuiz(vraag,goed){ ZT.log('quiz',vraag,goed?'goed':'fout'); }
+function logQuiz(vraag,goed,extra){ ZT.log('quiz',vraag,(goed?'goed':'fout')+(extra||'')); }
 // feedback
 function openFeedback(){
   let ov=$('fbModal'); if(ov) ov.remove();
@@ -2630,12 +2634,25 @@ function openFeedback(){
   ov.querySelector('#fbSend').addEventListener('click',()=>{
     const t=ov.querySelector('#fbText').value.trim(); if(t.length<3){$('fbErr').textContent='Typ eerst je feedback.';return;}
     if(!ZT.ok()){$('fbErr').textContent='Feedback versturen werkt alleen in de online versie (nivigon.github.io/zaaltool).';return;}
-    const nm=ov.querySelector('#fbName').value.trim(); const c=ZT.ctx(); ZT.send({t:'feedback',kind,text:(nm?'[Naam: '+nm+'] ':'')+t,name:nm,part:curPart(),role:c.role,v:c.v});
+    const nm=ov.querySelector('#fbName').value.trim(); const c=ZT.ctx(); fbSnooze(60); ZT.send({t:'feedback',kind,text:(nm?'[Naam: '+nm+'] ':'')+t,name:nm,part:curPart(),role:c.role,v:c.v});
     ov.querySelector('.fbbox').innerHTML='<h3>Bedankt!</h3><p style="font-size:15px">Je feedback is verstuurd. We gebruiken het om AMHC Zaal IQ beter te maken.'+(nm?' We nemen zo nodig contact met je op.':'')+'</p><div class="fbrow"><button type="button" class="primary" id="fbOk">Sluiten</button></div>';
     ov.querySelector('#fbOk').addEventListener('click',()=>ov.remove());
   });
   setTimeout(()=>{const ta=$('fbText');if(ta)ta.focus();},50);
 }
+function fbEligible(){ try{ if(!ZT.ok()) return false; if(document.body.classList.contains('gated')||$('fbModal')) return false;
+  return Date.now()>(+localStorage.getItem('zh-fbnext')||0); }catch(e){ return false; } }
+function fbSnooze(days){ try{localStorage.setItem('zh-fbnext',String(Date.now()+days*864e5));}catch(e){} }
+function askFeedback(waar){ if(!fbEligible()) return; fbSnooze(3);
+  const ov=document.createElement('div'); ov.id='fbModal';
+  ov.innerHTML=`<div class="fbbox fbask"><h3>💬 Help je mee?</h3><p style="font-size:15px;line-height:1.45;margin:6px 0 14px">We willen AMHC Zaal IQ nog beter maken. Heb je een idee, zie je iets wat niet klopt of vind je iets juist goed? Laat het weten, het kost je maar een minuutje.</p>
+    <div class="fbrow fbaskrow"><button type="button" id="fbNo">Geen feedback</button><button type="button" id="fbLater">Nu niet</button><button type="button" class="primary" id="fbYes">Ja, feedback geven</button></div></div>`;
+  document.body.appendChild(ov);
+  const done=(k,d)=>{ fbSnooze(d); try{ZT.log('feedbackvraag',waar,k);}catch(e){} ov.remove(); };
+  $('fbNo').onclick=()=>done('geen feedback',30); $('fbLater').onclick=()=>done('nu niet',3);
+  $('fbYes').onclick=()=>{ done('ja',30); openFeedback(); };
+}
+(function(){ try{ const v=(+localStorage.getItem('zh-visits')||0)+1; localStorage.setItem('zh-visits',v); if(v>=2) setTimeout(()=>{ if(!document.body.classList.contains('quizopen')) askFeedback('na 4 minuten'); },240000); }catch(e){} })();
 (function(){ const b=document.createElement('button'); b.id='fbBtn'; b.innerHTML='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg> Feedback'; b.addEventListener('click',openFeedback); document.body.appendChild(b); })();
 
 /* ---------- inlogscherm (kleine drempel) ---------- */
@@ -2836,7 +2853,7 @@ function qzHoekQ(box){
     const g=qzEl('g',{transform:`translate(${o.x},${o.y})`,style:'cursor:pointer'},gl); o.g=g;
     o.c=qzEl('circle',{r:30,fill:'#ffffff22',stroke:'#ffe14d','stroke-width':3,'stroke-dasharray':'6 4'},g);
     o.t=qzEl('text',{'text-anchor':'middle','dominant-baseline':'central',fill:'#ffe14d','font-size':28,'font-weight':800},g); o.t.textContent=o.k;
-    g.addEventListener('pointerdown',()=>{ if(QZ.locked) return; pick=o; opts.forEach(x=>{x.c.setAttribute('fill',x===o?'#ffe14d':'#ffffff22'); x.t.setAttribute('fill',x===o?'#1d2a24':'#ffe14d');}); qzReady(true); }); });
+    g.addEventListener('pointerdown',()=>{ if(QZ.locked) return; pick=o; QZ.pick=o.k; opts.forEach(x=>{x.c.setAttribute('fill',x===o?'#ffe14d':'#ffffff22'); x.t.setAttribute('fill',x===o?'#1d2a24':'#ffe14d');}); qzReady(true); }); });
   const run=async k=>{ const my=QZ.anim=(QZ.anim||0)+1; const live=()=>my===QZ.anim&&document.body.contains(svg);
     for(const id in S){P[id].x=S[id][0];P[id].y=S[id][1];} B.x=899;B.y=134; cap.textContent=''; opts.forEach(o=>o.g.style.opacity=.25); gl.querySelectorAll('line').forEach(l=>l.style.opacity=.15); draw();
     const tw=(moves,ms)=>new Promise(res=>{ ms*=(typeof SLOW!=='undefined'?SLOW:1); const st={}; moves.forEach(([id,x,y])=>{const o=id==='ball'?B:P[id]; st[id]=[o.x,o.y];}); const t0=performance.now();
@@ -2858,16 +2875,16 @@ function qzGap(box,text,answers,bank){ const vals=answers.map(()=>null);
   const draw=()=>{ p.innerHTML=text.replace(/\{(\d)\}/g,(m,i)=>`<button class="qzblank${vals[i]?'':' empty'}" data-i="${i}">${vals[i]||'......'}</button>`);
     p.querySelectorAll('.qzblank').forEach(x=>x.onclick=()=>{ if(QZ.locked) return; vals[x.dataset.i]=null; draw(); });
     b.innerHTML=''; bank.forEach(w=>{const c=document.createElement('button');c.className='qzchip'+(vals.includes(w)?' used':'');c.textContent=w;
-      c.onclick=()=>{ if(QZ.locked||vals.includes(w)) return; const k=vals.indexOf(null); if(k<0) return; vals[k]=w; draw(); }; b.appendChild(c);});
+      c.onclick=()=>{ if(QZ.locked||vals.includes(w)) return; const k=vals.indexOf(null); if(k<0) return; vals[k]=w; QZ.pick=vals.filter(Boolean).join(', '); draw(); }; b.appendChild(c);});
     qzReady(vals.every(v=>v)); };
   draw(); return ()=>vals.every((v,i)=>v===answers[i]); }
 function qzOrder(box,items,good){ let pick=[]; const w=document.createElement('div');w.className='qzorder';box.appendChild(w);
   const draw=()=>{ w.innerHTML=''; items.forEach((t,i)=>{const b=document.createElement('button');const n=pick.indexOf(i);b.className=n>=0?'set':'';
     b.innerHTML=`<span class="num">${n>=0?n+1:''}</span>`; b.appendChild(document.createTextNode(t));
-    b.onclick=()=>{ if(QZ.locked) return; if(n>=0) pick=[]; else pick.push(i); draw(); qzReady(pick.length===items.length); }; w.appendChild(b);}); };
+    b.onclick=()=>{ if(QZ.locked) return; if(n>=0) pick=[]; else pick.push(i); QZ.pick='volgorde '+pick.map(x=>x+1).join('-'); draw(); qzReady(pick.length===items.length); }; w.appendChild(b);}); };
   draw(); return ()=>pick.join()===good.join(); }
 function quizShow(){
-  clearInterval(QZ.timer); QZ.locked=false; QZ.after=null; QZ.anim=(QZ.anim||0)+1;
+  clearInterval(QZ.timer); QZ.locked=false; QZ.after=null; QZ.pick=''; QZ.anim=(QZ.anim||0)+1;
   const q=QZ.list[QZ.i], ov=$('quiz'); const SECS=QZ.secs+(q.extra||0); QZ.left=SECS;
   let media='';
   if(q.img&&IMGS[q.img]) media=`<img class="qimg" src="${IMGS[q.img]}" alt="">`;
@@ -2914,7 +2931,8 @@ function quizAnswer(good,btn,typed,timeout){
   try{ const sn=JSON.parse(localStorage.getItem('zh-qgood')||'{}'); sn[q.id]=good?(sn[q.id]||0)+1:0; localStorage.setItem('zh-qgood',JSON.stringify(sn)); if(good){ const ev=JSON.parse(localStorage.getItem('zh-qever')||'{}'); ev[q.id]=1; localStorage.setItem('zh-qever',JSON.stringify(ev)); } }catch(e){}
   const {short,rest}=quizRight(q), right=short+(rest?'. '+rest:'');
   QZ.res.push({q:q.q,good,right,short,rest});
-  try{logQuiz(q.id+': '+q.q.slice(0,60),good);}catch(e){}
+  try{ const secs=Math.round((QZ.secs+(q.extra||0))-(QZ.left||0)); const ch=String(btn?btn.textContent:typed!=null?typed:(QZ.pick||'')).replace(/\s+/g,' ').trim().slice(0,40);
+    logQuiz(q.id+': '+q.q.slice(0,60),good,' | '+QZ.mode+' | '+(timeout?'tijd op':secs+'s')+(ch?' | gekozen: '+ch:'')); }catch(e){}
   if(q.type==='mc'){ ov.querySelectorAll('.qopt').forEach(b=>{ b.disabled=true; const oi=q.opts.indexOf(b.textContent); if(Array.isArray(q.a)?q.a.includes(oi):oi===q.a) b.classList.add('ok'); }); if(btn&&!good) btn.classList.add('bad'); }
   else { const i=ov.querySelector('#qin'); if(i) i.disabled=true; const c=ov.querySelector('#qzCheck'); if(c) c.remove(); }
   const fb=$('qfb');
@@ -2949,6 +2967,7 @@ function quizEnd(){
   ov.querySelector('.qx').addEventListener('click',closeQuiz);
   $('qAgain').addEventListener('click',openQuiz); $('qBack').addEventListener('click',closeQuiz);
   const qh=$('qHard'); if(qh) qh.addEventListener('click',()=>startQuiz('moeilijk'));
+  setTimeout(()=>{ if($('quiz')&&$('quiz').querySelector('.qend')) askFeedback('na de quiz'); },2500);
 }
 $('goQuiz').addEventListener('click',openQuiz);
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('quiz')) closeQuiz(); });
