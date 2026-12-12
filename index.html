@@ -2436,8 +2436,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.68';
+const APP_VERSION='2026-12-11.69';
 const CHANGELOG=[
+  {v:'2026-12-11.69',d:'12 dec',t:'Quiz: vraag over de bal van de grond aangepast (ja, maar alleen richting de goal). Aan het eind is soms Nando van Lunteren trots op je of moedigt hij je aan'},
   {v:'2026-12-11.68',d:'12 dec',t:'Quiz: sleepvragen werken nu ook op iPhone en iPad'},
   {v:'2026-12-11.67',d:'12 dec',t:'Af en toe een vraag of je feedback hebt (na de quiz of na 4 minuten), met de keuze Geen feedback'},
   {v:'2026-12-11.66',d:'12 dec',t:'Quiz-logging: per antwoord ook niveau, tijd en gekozen antwoord (anoniem), voor de quizanalyse'},
@@ -2698,7 +2699,7 @@ function quizMedia(key,boardId,animId,opt,view){ if(!MINI[key]){ const fr=quizFr
 const QUIZ=[
  {id:1,ansImg:'blok',ans:'Kikkerhouding. Die is niet goed: met de kikker- of wc-houding ben je niet mobiel. Gaat je tegenstander rennen, dan moet je eerst omhoog komen voordat je mee kunt. Goed is de worstelaarhouding (zie foto): voeten uit elkaar, door je knieën.',type:'mc',q:'Welke houding zie je op deze foto?',img:'kikker',opts:['Worstelaarhouding','Kikkerhouding','Lange-steltenhouding'],a:1},
  {id:2,ans:'Nee. Ligt de stick naast je voeten, dan telt het niet als blok voor deze regel. Daarvoor moeten je voeten achter de stick staan.',type:'mc',q:'Telt dit backhand blok (stick naast de voeten) voor de regel "in het blok spelen"?',img:'bhnaast',opts:['Ja','Nee'],a:1},
- {id:3,type:'mc',q:'Mag de bal in de zaal van de grond gespeeld worden?',opts:['Ja','Nee'],a:1,ans:'Nee, alleen bij een doelpoging'},
+ {id:3,type:'mc',q:'Mag de bal in de zaal van de grond gespeeld worden?',opts:['Ja, maar alleen richting de goal','Nee, nooit','Ja, altijd'],a:0,ans:'Ja, maar alleen als het richting de goal is (een doelpoging). Verder blijft de bal op de grond.'},
  {id:4,ans:'3 meter. Binnen 3 meter, mits de voeten van de verdediger ook achter de stick staan.',type:'mc',q:'Binnen hoeveel meter moet de aanvaller staan om door het blok spelen een overtreding te maken?',blok:true,opts:['2 meter','3 meter','5 meter'],a:1},
  {id:5,type:'open',q:'Hoe heet deze opstelling?',media:()=>quizMedia('q5','base-press-1','teamblok',{only:['green','k2'],noLines:true,noBall:true}),ok:['dobbelsteen','dobbel'],ans:'Dobbelsteen 5'},
  {id:6,type:'open',q:'Hoe heet deze opstelling in de opbouw?',media:()=>quizMedia('q6','base-opbouw-1','dobbel-naar-huisje',{steps:[1],only:['green','k2'],noLines:true,noBall:true}),ok:['huisje','huis'],no:['omgevallen'],ans:'Huisje'},
@@ -2961,8 +2962,10 @@ function quizEnd(){
   const all=QUIZ.filter(q=>!q.draft), known=all.filter(q=>ev[q.id]).length, todo=all.length-known, pct=Math.round(known/all.length*100);
   const prog=`<div class="qprog"><div class="qprogtop"><b>Jouw zaalkennis</b><span>${known} van ${all.length} vragen</span></div><div class="qprogbar"><i style="width:${pct}%"></i></div>
     <p>${todo===0?'🏆 Je hebt alle vragen minstens één keer goed beantwoord. Echte zaalkenner! Speel op moeilijk om het vast te houden.':sc>=8?`Mooie score! Maar er wachten nog <b>${todo} vragen</b> die je nog nooit goed hebt gehad. Speel nog een ronde, je krijgt vooral vragen die je nog niet kent.`:`Nog <b>${todo} vragen</b> te gaan. Speel nog een ronde: vragen die je al goed had komen minder vaak terug.`}</p></div>`;
-  const trots=(sc/n*10)>=7; const gijsImg=trots?'gijs.webp':'gijs-aanmoedigen.webp'; const gijsAlt=trots?'Gijs Venema met duim omhoog':'Gijs Venema wijst je aan en moedigt je aan';
-  const gijs=trots?'Gijs Venema is trots op je!':'Gijs Venema moedigt je aan: ga vooral nog even door!';
+  const trots=(sc/n*10)>=7; const nando=Math.random()<1/3; /* een derde van de keren Nando in plaats van Gijs */
+  const gijsImg=nando?(trots?IMGS.mango:IMGS.nando):(trots?'gijs.webp':'gijs-aanmoedigen.webp');
+  const gijsAlt=nando?(trots?'Nando van Lunteren lacht met een mango':'Nando van Lunteren met de armen over elkaar'):(trots?'Gijs Venema met duim omhoog':'Gijs Venema wijst je aan en moedigt je aan');
+  const gijs=nando?(trots?'Nando van Lunteren is trots op je!':'Nando van Lunteren moedigt je aan: ga vooral nog even door!'):(trots?'Gijs Venema is trots op je!':'Gijs Venema moedigt je aan: ga vooral nog even door!');
   ov.innerHTML=`<div class="qwrap"><div class="qtop"><b>Quiz</b><span>Klaar!</span><button class="qx" aria-label="Sluiten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="qcard qend"><div class="qscore"><span>${sc}</span>/ ${n}</div><p class="qmsg">${msg}</p><div class="qgijsbox"><img src="${gijsImg}" alt="${gijsAlt}" class="qgijsimg"><p class="qgijs">${gijs}</p></div>
     ${QZ.res.some(r=>!r.good)?'<h3>Dit ging nog niet goed</h3><ul class="qwrong"></ul>':'<p><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 21h8M10 17h4v4"/></svg> Alles goed!</p>'}
