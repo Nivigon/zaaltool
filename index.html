@@ -2436,8 +2436,9 @@ function playLinked(ref){
 }
 
 /* ---------- laatste updates en live-check ---------- */
-const APP_VERSION='2026-12-11.67';
+const APP_VERSION='2026-12-11.68';
 const CHANGELOG=[
+  {v:'2026-12-11.68',d:'12 dec',t:'Quiz: sleepvragen werken nu ook op iPhone en iPad'},
   {v:'2026-12-11.67',d:'12 dec',t:'Af en toe een vraag of je feedback hebt (na de quiz of na 4 minuten), met de keuze Geen feedback'},
   {v:'2026-12-11.66',d:'12 dec',t:'Quiz-logging: per antwoord ook niveau, tijd en gekozen antwoord (anoniem), voor de quizanalyse'},
   {v:'2026-12-11.65',d:'12 dec',t:'Quiz: vraag hoek aanpassen als tikvraag met animaties (A, B, C), nieuwe vraag backhand push, uitleg bij alle vragen, sticks in de veldplaatjes en eerst even lezen voor de volgende vraag. Opbouw stap 6: midden duidelijker dicht'},
@@ -2812,20 +2813,25 @@ function qzPt(svg,e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;re
 function qzReady(on){const b=$('qzCheck');if(b)b.disabled=!on;}
 function qzDrag(svg,g,spots,onDrop){ g.classList.add('qztok');
   const put=(x,y)=>{g.setAttribute('transform',`translate(${x},${y})`);g._x=x;g._y=y;};
-  g.addEventListener('pointerdown',e=>{ if(QZ.locked) return; e.preventDefault(); svg.appendChild(g);
-    const mv=ev=>{const p=qzPt(svg,ev);put(p.x,p.y);};
-    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);
+  g.addEventListener('pointerdown',e=>{ if(QZ.locked||svg._qzDrag) return; e.preventDefault(); e.stopPropagation();
+    /* iPhone: het aangeraakte element niet verplaatsen in de DOM (dan stopt Safari met de sleepbeweging); pointer vastzetten op het veld */
+    const pid=e.pointerId; svg._qzDrag=true; try{svg.setPointerCapture(pid);}catch(_){}
+    const mv=ev=>{if(ev.pointerId!==pid)return; ev.preventDefault(); const p=qzPt(svg,ev);put(p.x,p.y);};
+    const up=ev=>{if(ev&&ev.pointerId!==pid)return; svg.removeEventListener('pointermove',mv);svg.removeEventListener('pointerup',up);svg.removeEventListener('pointercancel',up);
+      try{svg.releasePointerCapture(pid);}catch(_){} svg._qzDrag=false; svg.appendChild(g);
       let best=null,bd=1e9; spots.forEach(p=>{const d=Math.hypot(p.x-g._x,p.y-g._y); if(d<bd){bd=d;best=p;}});
       spots.forEach(p=>{if(p.tok===g)p.tok=null;});
       if(best&&bd<45){ if(best.tok){const o=best.tok;o.setAttribute('transform',`translate(${o._hx},${o._hy})`);o._x=o._hx;o._y=o._hy;} best.tok=g; put(best.x,best.y); }
       else put(g._hx,g._hy);
       onDrop&&onDrop(); };
-    window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); }); }
+    svg.addEventListener('pointermove',mv); svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up); }); }
 function qzFree(svg,g,onDrop){ g.classList.add('qztok');
-  g.addEventListener('pointerdown',e=>{ if(QZ.locked) return; e.preventDefault(); svg.appendChild(g);
-    const mv=ev=>{const p=qzPt(svg,ev);g.setAttribute('transform',`translate(${p.x},${p.y})`);g._x=p.x;g._y=p.y;g._moved=true;};
-    const up=()=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);onDrop&&onDrop();};
-    window.addEventListener('pointermove',mv); window.addEventListener('pointerup',up); }); }
+  g.addEventListener('pointerdown',e=>{ if(QZ.locked||svg._qzDrag) return; e.preventDefault(); e.stopPropagation();
+    const pid=e.pointerId; svg._qzDrag=true; try{svg.setPointerCapture(pid);}catch(_){}
+    const mv=ev=>{if(ev.pointerId!==pid)return; ev.preventDefault(); const p=qzPt(svg,ev);g.setAttribute('transform',`translate(${p.x},${p.y})`);g._x=p.x;g._y=p.y;g._moved=true;};
+    const up=ev=>{if(ev&&ev.pointerId!==pid)return; svg.removeEventListener('pointermove',mv);svg.removeEventListener('pointerup',up);svg.removeEventListener('pointercancel',up);
+      try{svg.releasePointerCapture(pid);}catch(_){} svg._qzDrag=false; svg.appendChild(g); onDrop&&onDrop();};
+    svg.addEventListener('pointermove',mv); svg.addEventListener('pointerup',up); svg.addEventListener('pointercancel',up); }); }
 
 function qzFull(box,vb){ const svg=qzEl('svg',{viewBox:vb,class:'qzsvg'}); box.appendChild(svg);
   qzEl('rect',{x:0,y:0,width:1100,height:580,fill:'#1d5f8a'},svg);
